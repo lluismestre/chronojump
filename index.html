@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultats Chronojump · Salts i inercial</title>
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#14232e;--mut:#5d6f7b;--line:#d9e1e6;--L:#1d6fb8;--R:#e0891a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f171d;--card:#17232c;--ink:#e8eef2;--mut:#93a5b1;--line:#2a3a46;--L:#5aa6ea;--R:#f0a444}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1440px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media (max-width:960px){.cols{grid-template-columns:1fr}}
+.pn{min-width:0;border-top:4px solid var(--ink);padding-top:12px}
+.pn h2{font-size:1.25rem;margin:0 0 10px}
+.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--card)}
+.drop:hover,.drop.on,.drop:focus-within{border-color:var(--L)}
+.msg{margin:8px 0;color:#c0392b;min-height:1.3em}
+select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+.st{font-size:.95rem;margin:16px 0 8px;color:var(--mut)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 10px}
+.g{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:6px;padding:12px 14px}
+.g h3{margin:0 0 6px;font-size:1rem}
+.g dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:.92rem}
+.g dt{color:var(--mut)}
+.g dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+.note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:8px 0 16px}
+.note p{margin:2px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:16px}
+.box h3{font-size:1rem;margin:0 0 8px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.85rem}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+th{color:var(--mut);font-weight:600}
+td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Resultats Chronojump</h1>
+<p class="sub">Puja els CSV exportats de Chronojump. Els arxius es processen al teu navegador i no s'envien a cap servidor.</p>
+
+<div class="cols">
+  <section class="pn" aria-labelledby="tJ">
+    <h2 id="tJ">Salts</h2>
+    <label class="drop" id="dJ"><input type="file" id="fJ" accept=".csv,.txt" hidden>Toca aquí o arrossega el CSV de salts</label>
+    <div class="msg" id="mJ" role="alert"></div>
+    <div id="aJ" hidden>
+      <p><label>Atleta: <select id="sJ"></select></label></p>
+      <div id="kJ"></div>
+      <div class="note" id="nJ"></div>
+      <div class="box"><h3>Alçada per salt (cm)</h3><div style="height:260px"><canvas id="cJ"></canvas></div></div>
+      <div class="box"><h3>Detall dels salts</h3><div class="wrap"><table id="tbJ"></table></div></div>
+    </div>
+  </section>
+
+  <section class="pn" aria-labelledby="tI">
+    <h2 id="tI">Inercial</h2>
+    <label class="drop" id="dI"><input type="file" id="fI" accept=".csv,.txt" hidden>Toca aquí o arrossega el CSV inercial (encoder)</label>
+    <div class="msg" id="mI" role="alert"></div>
+    <div id="aI" hidden>
+      <p><label>Atleta: <select id="sI"></select></label></p>
+      <div class="kp" id="kI"></div>
+      <div class="note" id="nI"></div>
+      <div class="box"><h3>Potència màxima per repetició (W)</h3><div style="height:260px"><canvas id="cI"></canvas></div></div>
+      <div class="box"><h3>Detall de les repeticions</h3><div class="wrap"><table id="tbI"></table></div></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const SIDE = {L:'esquerra', R:'dreta'};
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const norm = h => h.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const fmt = (n,d=1) => n==null||isNaN(n) ? '–' : n.toLocaleString('ca',{maximumFractionDigits:d,minimumFractionDigits:d});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const max = a => a.length ? Math.max(...a) : null;
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const med = a => a.length ? [...a].sort((x,y)=>x-y)[Math.floor(a.length/2)] : null;
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const decode = buf => { try { return new TextDecoder('utf-8',{fatal:true}).decode(buf); } catch(e){ return new TextDecoder('windows-1252').decode(buf); } };
+const has = (h,s) => s.length<=3 ? h.split(/[^a-z0-9]+/).includes(s) : h.includes(s);
+
+// Càrrega d'arxius (clic o arrossegar) per a cada panell
+function wire(inp, drop, msg, onText){
+  const go = file => {
+    if (!file) return; $(msg).textContent = '';
+    const r = new FileReader();
+    r.onload = () => { try { onText(decode(r.result)); } catch(e){ $(msg).textContent = e.message; } };
+    r.readAsArrayBuffer(file);
+  };
+  $(inp).addEventListener('change', e => go(e.target.files[0]));
+  const d = $(drop);
+  ['dragenter','dragover'].forEach(t => d.addEventListener(t, e => {e.preventDefault(); d.classList.add('on');}));
+  ['dragleave','drop'].forEach(t => d.addEventListener(t, e => {e.preventDefault(); d.classList.remove('on');}));
+  d.addEventListener('drop', e => go(e.dataTransfer.files[0]));
+}
+
+/* ===================== SALTS ===================== */
+const SYN = {
+  tv:['tv','vuelo','flight','vol'], tc:['tc','contacto','contact','contacte'],
+  height:['altura','height','alcada'], fall:['caida','fall','caiguda'],
+  weight:['carga','carrega','weight','peso','pes','extra'], date:['fecha','date','data'],
+  desc:['descripcion','description','descripcio','comentario','comment'],
+  type:['tipo','type','tipus'], person:['persona','person','nombre','nom','name','jugador','atleta','athlete','subject']
+};
+const ORDER = ['SJ','SJ amb càrrega','CMJ','CMJ unilateral','ABK','DJ'];
+let DJ = [], chJ;
+
+function mapCols(cells){
+  const H = cells.map(norm), c = {};
+  H.forEach((h,i) => { for (const k of Object.keys(SYN)) if (c[k]==null && SYN[k].some(s => has(h,s))) { c[k]=i; break; } });
+  c._h = H; return c;
+}
+
+function parseJ(txt){
+  const lines = txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l => l.trim());
+  const sep = [';','\t',','].map(s => [s,(lines[0]||'').split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const num = v => { const s = String(v??''); const n = parseFloat(sep===',' ? s : s.replace(',','.')); return isNaN(n)?null:n; };
+  let hi = -1, c;
+  for (let i=0; i<Math.min(lines.length,30); i++){ c = mapCols(lines[i].split(sep)); if (c.tv!=null || c.height!=null) { hi = i; break; } }
+  if (hi<0) throw new Error("No trobo columnes de temps de vol (TV) ni d'alçada a l'arxiu. Exporta la taula de salts de Chronojump.");
+  const X = lines.slice(hi+1).map(l => l.split(sep));
+  const col = k => c[k]==null ? [] : X.map(r => num(r[c[k]])).filter(v => v!=null);
+  const msCol = k => c[k]!=null && (has(c._h[c[k]],'ms') || med(col(k))>5);
+  const tvMs = msCol('tv'), tcMs = msCol('tc');
+  const hM = c.height!=null && med(col('height'))<2 && !has(c._h[c.height],'cm');
+  const rows = [];
+  for (const r of X){
+    const tv = c.tv!=null ? num(r[c.tv]) : null;
+    let h = c.height!=null ? num(r[c.height]) : null;
+    if (h!=null && hM) h *= 100;
+    const tvS = tv==null ? null : (tvMs ? tv/1000 : tv);
+    if (h==null && tvS!=null) h = 9.81*tvS*tvS/8*100;
+    if (h==null) continue;
+    const tcRaw = c.tc!=null ? num(r[c.tc]) : null;
+    const tc = tcRaw==null ? null : (tcMs ? tcRaw : tcRaw*1000);
+    const type = c.type!=null ? (r[c.type]||'').trim() : '';
+    const desc = c.desc!=null ? (r[c.desc]||'').trim() : '';
+    const load = c.weight!=null ? num(r[c.weight]) : null;
+    const t = norm(type), tx = ' '+norm(type+' '+desc)+' ';
+    let side = '';
+    if (/[^a-z](l|izq\w*|left|esq\w*)[^a-z]/.test(tx)) side = 'L';
+    else if (/[^a-z](r|der\w*|right|dre\w*)[^a-z]/.test(tx)) side = 'R';
+    let cat;
+    if (/^dj|drop/.test(t)) cat = 'DJ';
+    else if (/sjl|sj ?\+|carga|carrega|load/.test(t) || (/^sj/.test(t) && load>0)) cat = 'SJ amb càrrega';
+    else if (/^sj|squat/.test(t)) cat = 'SJ';
+    else if (/cmj/.test(t)) cat = 'CMJ';
+    else if (/abk|abalakov/.test(t)) cat = 'ABK';
+    else cat = type || 'Salt';
+    if ((t.includes('unilat') || side) && cat!=='DJ' && !/unilateral/.test(cat)) cat += ' unilateral';
+    rows.push({
+      name: c.person!=null ? (r[c.person]||'').replace(/\s+/g,' ').trim() : 'Atleta',
+      date: c.date!=null ? (r[c.date]||'').trim() : '', cat, side, load,
+      fall: c.fall!=null ? num(r[c.fall]) : null,
+      tv: tvS==null ? null : tvS*1000, tc, h, rsi: tc ? (h/100)/(tc/1000) : null
+    });
+  }
+  if (!rows.length) throw new Error("No he trobat salts a l'arxiu.");
+  return rows;
+}
+
+function showJ(){
+  const rows = DJ.filter(d => (d.name||'Atleta') === $('#sJ').value);
+  const key = d => d.cat + (d.side && d.cat.includes('unilateral') ? ' ' + SIDE[d.side] : '');
+  const rank = k => { const i = ORDER.findIndex(o => k.startsWith(o)); return i<0 ? 99 : i; };
+  const keys = [...new Set(rows.map(key))].sort((a,b) => rank(a)-rank(b) || a.localeCompare(b,'ca'));
+  const grp = k => rows.filter(d => key(d)===k);
+  const PAL = ['#2a9d6f','#b8458a','#6b5bd6','#a0522d','#5d6f7b','#c9a227'];
+  const colorOf = k => k.endsWith('esquerra') ? 'var(--L)' : k.endsWith('dreta') ? 'var(--R)' : PAL[keys.indexOf(k)%PAL.length];
+  const hex = k => { const c = colorOf(k); return c.startsWith('var') ? cssv(c.slice(4,-1)) : c; };
+
+  const card = k => {
+    const g = grp(k), H = g.map(d=>d.h), TV = g.map(d=>d.tv).filter(v=>v!=null), TC = g.map(d=>d.tc).filter(v=>v!=null),
+      RSI = g.map(d=>d.rsi).filter(v=>v!=null), LD = g.map(d=>d.load).filter(v=>v>0);
+    return `<div class="g" style="--c:${colorOf(k)}"><h3>${esc(k)}</h3><dl>
+      <dt>Salts</dt><dd>${g.length}</dd>
+      <dt>Alçada (millor)</dt><dd>${fmt(max(H))} cm</dd>
+      <dt>Alçada (mitjana)</dt><dd>${fmt(avg(H))} cm</dd>
+      ${TV.length ? `<dt>Temps de vol (millor)</dt><dd>${fmt(max(TV),0)} ms</dd>` : ''}
+      ${TC.length ? `<dt>Contacte (mitjà)</dt><dd>${fmt(avg(TC),0)} ms</dd>` : ''}
+      ${RSI.length ? `<dt>RSI (millor / mitjana)</dt><dd>${fmt(max(RSI),2)} / ${fmt(avg(RSI),2)}</dd>` : ''}
+      ${LD.length ? `<dt>Càrrega (mitjana)</dt><dd>${fmt(avg(LD),1)}</dd>` : ''}
+    </dl></div>`;
+  };
+  const two = keys.filter(k => grp(k).some(d => d.tc!=null)), one = keys.filter(k => !two.includes(k));
+  const sec = (t,a) => a.length ? `<h3 class="st">${t}</h3><div class="kp">${a.map(card).join('')}</div>` : '';
+  $('#kJ').innerHTML = sec('Salts simples (només vol)', one) + sec('Salts amb 2 fases (contacte + vol)', two);
+
+  const best = k => max(rows.filter(d => d.cat===k).map(d=>d.h));
+  const bs = s => max(rows.filter(d => d.cat==='CMJ unilateral' && d.side===s).map(d=>d.h));
+  const sj = best('SJ'), cmj = best('CMJ'), L = bs('L'), R = bs('R'), n = [];
+  if (sj && cmj) n.push(`EUR (CMJ / SJ, millors alçades): ${fmt(cmj/sj,2)} (${fmt((cmj/sj-1)*100)} %)`);
+  if (L && R) n.push(`Asimetria en CMJ unilateral: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (cama més feble: ${L<R?'esquerra':'dreta'})`);
+  $('#nJ').hidden = !n.length; $('#nJ').innerHTML = n.map(x => `<p>${esc(x)}</p>`).join('');
+
+  if (chJ) chJ.destroy();
+  const len = Math.max(...keys.map(k => grp(k).length));
+  if (typeof Chart !== 'undefined')
+    chJ = new Chart($('#cJ'), {type:'line', data:{labels:Array.from({length:len},(_,i)=>'Salt '+(i+1)),
+      datasets: keys.map(k => ({label:k, data:grp(k).map(d=>d.h), borderColor:hex(k), backgroundColor:hex(k), tension:.25}))},
+      options:{responsive:true, maintainAspectRatio:false, scales:{y:{title:{display:true,text:'cm'}}}}});
+
+  $('#tbJ').innerHTML = '<tr><th>Data</th><th>Tipus</th><th>Costat</th><th>Càrrega</th><th>Caiguda (cm)</th><th>Vol (ms)</th><th>Contacte (ms)</th><th>Alçada (cm)</th><th>RSI</th></tr>' +
+    rows.map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.cat)}</td><td class="${d.side}">${d.side ? SIDE[d.side] : ''}</td>
+      <td>${fmt(d.load,1)}</td><td>${fmt(d.fall,0)}</td><td>${fmt(d.tv,0)}</td><td>${fmt(d.tc,0)}</td><td>${fmt(d.h)}</td><td>${fmt(d.rsi,2)}</td></tr>`).join('');
+}
+
+wire('#fJ','#dJ','#mJ', txt => {
+  DJ = parseJ(txt);
+  const names = [...new Set(DJ.map(d => d.name||'Atleta'))].sort((a,b)=>a.localeCompare(b,'ca'));
+  $('#sJ').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
+  $('#aJ').hidden = false; showJ();
+});
+$('#sJ').addEventListener('change', showJ);
+
+/* ===================== INERCIAL ===================== */
+let DI = [], chI;
+
+function parseI(txt){
+  const lines = txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) throw new Error("L'arxiu és buit.");
+  const sep = (lines[0].match(/;/g)||[]).length >= (lines[0].match(/,/g)||[]).length ? ';' : ',';
+  const num = v => { const s = String(v??''); const n = parseFloat(sep===',' ? s : s.replace(',','.')); return isNaN(n)?null:n; };
+  const H = lines[0].split(sep).map(norm), ix = k => H.indexOf(k);
+  const c = { rep:ix('repeticio'), set:ix('series'), ex:ix('exercici'), lat:ix('lateralitat'), load:ix('pes total(kg)'),
+    dur:ix('duracio(ms)'), vmax:ix('vmax(m/s)'), pmax:ix('pmax(w)'), fmax:ix('fmax(n)'), rfd:ix('rfd(n/s)'), imp:ix('impuls (n*s)') };
+  if (c.rep<0 || c.set<0 || c.pmax<0) throw new Error('No reconec les columnes. Usa la taula «encoder curves table» de Chronojump.');
+  const rows = [];
+  for (const line of lines.slice(1)){
+    const x = line.split(sep);
+    const m = /^(\d+)([ec])$/i.exec((x[c.rep]||'').trim());
+    if (!m) continue;                                   // salta MAX, AVG i SD
+    const s = /^(.*?)\s+(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}:\d{2}))?$/.exec((x[c.set]||'').trim());
+    rows.push({ name:(s ? s[1] : (x[c.set]||'Sense nom')).replace(/\s+/g,' ').trim(),
+      ex:(x[c.ex]||'').trim(), side:(x[c.lat]||'').trim().toUpperCase(), ph:m[2].toLowerCase(),
+      load:num(x[c.load]), dur:num(x[c.dur]), vmax:num(x[c.vmax]), pmax:num(x[c.pmax]),
+      fmax:num(x[c.fmax]), rfd:num(x[c.rfd]), imp:num(x[c.imp]) });
+  }
+  if (!rows.length) throw new Error("No he trobat repeticions a l'arxiu.");
+  return rows;
+}
+
+function showI(){
+  const rows = DI.filter(d => d.name === $('#sI').value);
+  const sides = [...new Set(rows.map(d => d.side))].sort();
+  const get = (s,ph,k) => rows.filter(d => d.side===s && d.ph===ph && d[k]!=null).map(d => d[k]);
+
+  $('#kI').innerHTML = sides.map(s => `
+    <div class="g" style="--c:${s==='L'?'var(--L)':s==='R'?'var(--R)':'var(--mut)'}"><h3>${esc(cap(SIDE[s]||s||'Sense costat'))}</h3><dl>
+      <dt>Pmàx concèntrica (millor)</dt><dd>${fmt(max(get(s,'c','pmax')),0)} W</dd>
+      <dt>Pmàx concèntrica (mitjana)</dt><dd>${fmt(avg(get(s,'c','pmax')),0)} W</dd>
+      <dt>Vmàx concèntrica (millor)</dt><dd>${fmt(max(get(s,'c','vmax')),2)} m/s</dd>
+      <dt>Fmàx concèntrica (millor)</dt><dd>${fmt(max(get(s,'c','fmax')),0)} N</dd>
+      <dt>Pmàx excèntrica (millor)</dt><dd>${fmt(max(get(s,'e','pmax')),0)} W</dd>
+      <dt>Ràtio exc/conc (mitjana Pmàx)</dt><dd>${fmt(avg(get(s,'e','pmax'))/avg(get(s,'c','pmax')),2)}</dd>
+    </dl></div>`).join('');
+
+  const L = max(get('L','c','pmax')), R = max(get('R','c','pmax'));
+  $('#nI').textContent = (L!=null && R!=null)
+    ? `Asimetria en Pmàx concèntrica: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (costat més feble: ${L<R?'esquerre':'dret'}).`
+    : "Per calcular l'asimetria calen repeticions dels dos costats.";
+
+  const ds = [];
+  for (const s of sides) for (const ph of ['c','e']){
+    const v = get(s,ph,'pmax');
+    if (v.length) ds.push({label:`${cap(SIDE[s]||s)} · ${ph==='c'?'concèntrica':'excèntrica'}`, data:v,
+      backgroundColor: cssv(s==='R'?'--R':'--L') + (ph==='c'?'':'88')});
+  }
+  const len = Math.max(...ds.map(d => d.data.length), 0);
+  if (chI) chI.destroy();
+  if (typeof Chart !== 'undefined')
+    chI = new Chart($('#cI'), {type:'bar', data:{labels:Array.from({length:len},(_,i)=>'Rep '+(i+1)), datasets:ds},
+      options:{responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true,title:{display:true,text:'W'}}}}});
+
+  $('#tbI').innerHTML = '<tr><th>Exercici</th><th>Costat</th><th>Fase</th><th>Càrrega (kg)</th><th>Durada (ms)</th><th>Vmàx (m/s)</th><th>Pmàx (W)</th><th>Fmàx (N)</th><th>RFD (N/s)</th><th>Impuls (N·s)</th></tr>' +
+    rows.map(d => `<tr><td>${esc(d.ex)}</td><td class="${d.side}">${esc(SIDE[d.side]||d.side)}</td><td>${d.ph==='c'?'Concèntrica':'Excèntrica'}</td>
+      <td>${fmt(d.load,0)}</td><td>${fmt(d.dur,0)}</td><td>${fmt(d.vmax,2)}</td><td>${fmt(d.pmax,0)}</td><td>${fmt(d.fmax,0)}</td><td>${fmt(d.rfd,0)}</td><td>${fmt(d.imp,0)}</td></tr>`).join('');
+}
+
+wire('#fI','#dI','#mI', txt => {
+  DI = parseI(txt);
+  const names = [...new Set(DI.map(d => d.name))].sort((a,b)=>a.localeCompare(b,'ca'));
+  $('#sI').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
+  $('#aI').hidden = false; showI();
+});
+$('#sI').addEventListener('change', showI);
+</script>
+</body>
+</html>
