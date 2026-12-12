@@ -9,13 +9,19 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0f171d;--card:#17232c;--ink:#e8eef2;--mut:#93a5b1;--line:#2a3a46;--L:#5aa6ea;--R:#f0a444}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body.nof{overflow:hidden}
 main{max-width:1440px;margin:0 auto;padding:24px 16px 64px}
 h1{font-size:1.6rem;margin:0 0 4px}
 p.sub{color:var(--mut);margin:0 0 20px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 @media (max-width:960px){.cols{grid-template-columns:1fr}}
 .pn{min-width:0;border-top:4px solid var(--ink);padding-top:12px}
-.pn h2{font-size:1.25rem;margin:0 0 10px}
+.pn.full{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:16px 24px 48px;border-top:0}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hd h2{font-size:1.25rem;margin:0}
+.btn{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--L)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
 .drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--card)}
 .drop:hover,.drop.on,.drop:focus-within{border-color:var(--L)}
 .msg{margin:8px 0;color:#c0392b;min-height:1.3em}
@@ -23,14 +29,25 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 .st{font-size:.95rem;margin:16px 0 8px;color:var(--mut)}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 10px}
 .g{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:6px;padding:12px 14px}
-.g h3{margin:0 0 6px;font-size:1rem}
+.g h3{margin:0;font-size:1rem}
+.big{font-size:2rem;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums}
+.big small{font-size:.9rem;color:var(--mut);font-weight:500;margin-left:4px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:4px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
 .g dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:.92rem}
 .g dt{color:var(--mut)}
 .g dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
 .note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:8px 0 16px}
-.note p{margin:2px 0}
-.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:16px}
+.note p{margin:4px 0}
+.split{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:6px 0;font-size:.85rem;font-weight:650;color:#fff}
+.split span{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.split .l{background:#1d6fb8}.split .r{background:#b45f06;justify-content:flex-end}
+.two{display:grid;grid-template-columns:1fr;gap:14px}
+.pn.full .two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:14px}
 .box h3{font-size:1rem;margin:0 0 8px}
+.cb{position:relative;height:var(--ch,250px)}
+.pn.full .cb{--ch:420px}
 .wrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.85rem}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -46,28 +63,42 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
 <p class="sub">Puja els CSV exportats de Chronojump. Els arxius es processen al teu navegador i no s'envien a cap servidor.</p>
 
 <div class="cols">
-  <section class="pn" aria-labelledby="tJ">
-    <h2 id="tJ">Salts</h2>
+  <section class="pn" id="pJ" aria-labelledby="tJ">
+    <div class="hd"><h2 id="tJ">Salts</h2>
+      <div class="tools">
+        <button class="btn" id="rJ" data-rep="J" hidden>Descarrega l'informe</button>
+        <button class="btn" data-full="#pJ" aria-pressed="false">Amplia</button>
+      </div></div>
     <label class="drop" id="dJ"><input type="file" id="fJ" accept=".csv,.txt" hidden>Toca aquí o arrossega el CSV de salts</label>
     <div class="msg" id="mJ" role="alert"></div>
     <div id="aJ" hidden>
       <p><label>Atleta: <select id="sJ"></select></label></p>
       <div id="kJ"></div>
       <div class="note" id="nJ"></div>
-      <div class="box"><h3>Alçada per salt (cm)</h3><div style="height:260px"><canvas id="cJ"></canvas></div></div>
+      <div class="two">
+        <div class="box"><h3>Evolució de l'alçada (cm)</h3><div class="cb"><canvas id="cJ"></canvas></div></div>
+        <div class="box"><h3>Millor alçada per tipus (cm)</h3><div class="cb"><canvas id="cJ2"></canvas></div></div>
+      </div>
       <div class="box"><h3>Detall dels salts</h3><div class="wrap"><table id="tbJ"></table></div></div>
     </div>
   </section>
 
-  <section class="pn" aria-labelledby="tI">
-    <h2 id="tI">Inercial</h2>
+  <section class="pn" id="pI" aria-labelledby="tI">
+    <div class="hd"><h2 id="tI">Inercial</h2>
+      <div class="tools">
+        <button class="btn" id="rI" data-rep="I" hidden>Descarrega l'informe</button>
+        <button class="btn" data-full="#pI" aria-pressed="false">Amplia</button>
+      </div></div>
     <label class="drop" id="dI"><input type="file" id="fI" accept=".csv,.txt" hidden>Toca aquí o arrossega el CSV inercial (encoder)</label>
     <div class="msg" id="mI" role="alert"></div>
     <div id="aI" hidden>
       <p><label>Atleta: <select id="sI"></select></label></p>
       <div class="kp" id="kI"></div>
       <div class="note" id="nI"></div>
-      <div class="box"><h3>Potència màxima per repetició (W)</h3><div style="height:260px"><canvas id="cI"></canvas></div></div>
+      <div class="two">
+        <div class="box"><h3>Potència màxima per repetició (W)</h3><div class="cb"><canvas id="cI"></canvas></div></div>
+        <div class="box"><h3>Potència vs velocitat (concèntrica)</h3><div class="cb"><canvas id="cI2"></canvas></div></div>
+      </div>
       <div class="box"><h3>Detall de les repeticions</h3><div class="wrap"><table id="tbI"></table></div></div>
     </div>
   </section>
@@ -88,8 +119,10 @@ const med = a => a.length ? [...a].sort((x,y)=>x-y)[Math.floor(a.length/2)] : nu
 const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const decode = buf => { try { return new TextDecoder('utf-8',{fatal:true}).decode(buf); } catch(e){ return new TextDecoder('windows-1252').decode(buf); } };
 const has = (h,s) => s.length<=3 ? h.split(/[^a-z0-9]+/).includes(s) : h.includes(s);
+const CH = {};
+const mk = (id, cfg) => { if (CH[id]) CH[id].destroy(); CH[id] = typeof Chart!=='undefined' ? new Chart($('#'+id), cfg) : null; };
+const split = (L,R,unit) => `<div class="split"><span class="l" style="flex:${L}">Esquerra ${fmt(L,unit.d)} ${unit.u}</span><span class="r" style="flex:${R}">Dreta ${fmt(R,unit.d)} ${unit.u}</span></div>`;
 
-// Càrrega d'arxius (clic o arrossegar) per a cada panell
 function wire(inp, drop, msg, onText){
   const go = file => {
     if (!file) return; $(msg).textContent = '';
@@ -104,6 +137,37 @@ function wire(inp, drop, msg, onText){
   d.addEventListener('drop', e => go(e.dataTransfer.files[0]));
 }
 
+/* ---------- Ampliar a pàgina completa ---------- */
+document.querySelectorAll('[data-full]').forEach(b => b.addEventListener('click', () => {
+  const on = $(b.dataset.full).classList.toggle('full');
+  document.body.classList.toggle('nof', on);
+  b.textContent = on ? 'Redueix' : 'Amplia'; b.setAttribute('aria-pressed', on);
+  window.dispatchEvent(new Event('resize'));
+}));
+document.addEventListener('keydown', e => { if (e.key==='Escape') document.querySelector('.pn.full [data-full]')?.click(); });
+
+/* ---------- Informe descarregable ---------- */
+const REP = {
+  J:{title:'Informe de salts', sel:'#sJ', k:'#kJ', n:'#nJ', tb:'#tbJ', ch:['cJ','cJ2']},
+  I:{title:'Informe inercial', sel:'#sI', k:'#kI', n:'#nI', tb:'#tbI', ch:['cI','cI2']}
+};
+document.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click', () => {
+  const c = REP[b.dataset.rep], ath = $(c.sel).value;
+  const css = $('style').textContent.replace(/@media \(prefers-color-scheme:dark\)\{:root\{[^}]*\}\}/, '');
+  const imgs = c.ch.map(id => CH[id] ? `<img alt="" style="max-width:100%" src="${CH[id].toBase64Image()}">` : '').join('');
+  const kp = $(c.k).classList.contains('kp') ? `<div class="kp">${$(c.k).innerHTML}</div>` : $(c.k).innerHTML;
+  const html = `<!doctype html><html lang="ca"><head><meta charset="utf-8"><title>${esc(c.title)} · ${esc(ath)}</title>
+<style>${css} body{padding:24px;max-width:900px;margin:auto}.g,.box,.note{break-inside:avoid}</style></head><body>
+<h1>${esc(c.title)}</h1><p class="sub">Atleta: <b>${esc(ath)}</b> · Generat el ${new Date().toLocaleDateString('ca')}</p>
+${kp}${$(c.n).hidden ? '' : $(c.n).outerHTML}
+<div class="box"><h3>Gràfics</h3>${imgs}</div>
+<div class="box"><h3>Detall</h3><div class="wrap">${$(c.tb).outerHTML}</div></div></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+  a.download = `${c.title.toLowerCase().replace(/\s+/g,'-')}-${norm(ath).replace(/[^a-z0-9]+/g,'-')}-${new Date().toISOString().slice(0,10)}.html`;
+  a.click(); URL.revokeObjectURL(a.href);
+}));
+
 /* ===================== SALTS ===================== */
 const SYN = {
   tv:['tv','vuelo','flight','vol'], tc:['tc','contacto','contact','contacte'],
@@ -113,7 +177,7 @@ const SYN = {
   type:['tipo','type','tipus'], person:['persona','person','nombre','nom','name','jugador','atleta','athlete','subject']
 };
 const ORDER = ['SJ','SJ amb càrrega','CMJ','CMJ unilateral','ABK','DJ'];
-let DJ = [], chJ;
+let DJ = [];
 
 function mapCols(cells){
   const H = cells.map(norm), c = {};
@@ -178,13 +242,15 @@ function showJ(){
   const PAL = ['#2a9d6f','#b8458a','#6b5bd6','#a0522d','#5d6f7b','#c9a227'];
   const colorOf = k => k.endsWith('esquerra') ? 'var(--L)' : k.endsWith('dreta') ? 'var(--R)' : PAL[keys.indexOf(k)%PAL.length];
   const hex = k => { const c = colorOf(k); return c.startsWith('var') ? cssv(c.slice(4,-1)) : c; };
+  const bestOf = k => max(grp(k).map(d=>d.h)), top = max(keys.map(bestOf));
 
   const card = k => {
     const g = grp(k), H = g.map(d=>d.h), TV = g.map(d=>d.tv).filter(v=>v!=null), TC = g.map(d=>d.tc).filter(v=>v!=null),
       RSI = g.map(d=>d.rsi).filter(v=>v!=null), LD = g.map(d=>d.load).filter(v=>v>0);
-    return `<div class="g" style="--c:${colorOf(k)}"><h3>${esc(k)}</h3><dl>
+    return `<div class="g" style="--c:${colorOf(k)}"><h3>${esc(k)}</h3>
+      <div class="big">${fmt(max(H))}<small>cm · millor</small></div>
+      <div class="bar"><i style="width:${bestOf(k)/top*100}%"></i></div><dl>
       <dt>Salts</dt><dd>${g.length}</dd>
-      <dt>Alçada (millor)</dt><dd>${fmt(max(H))} cm</dd>
       <dt>Alçada (mitjana)</dt><dd>${fmt(avg(H))} cm</dd>
       ${TV.length ? `<dt>Temps de vol (millor)</dt><dd>${fmt(max(TV),0)} ms</dd>` : ''}
       ${TC.length ? `<dt>Contacte (mitjà)</dt><dd>${fmt(avg(TC),0)} ms</dd>` : ''}
@@ -199,16 +265,16 @@ function showJ(){
   const best = k => max(rows.filter(d => d.cat===k).map(d=>d.h));
   const bs = s => max(rows.filter(d => d.cat==='CMJ unilateral' && d.side===s).map(d=>d.h));
   const sj = best('SJ'), cmj = best('CMJ'), L = bs('L'), R = bs('R'), n = [];
-  if (sj && cmj) n.push(`EUR (CMJ / SJ, millors alçades): ${fmt(cmj/sj,2)} (${fmt((cmj/sj-1)*100)} %)`);
-  if (L && R) n.push(`Asimetria en CMJ unilateral: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (cama més feble: ${L<R?'esquerra':'dreta'})`);
-  $('#nJ').hidden = !n.length; $('#nJ').innerHTML = n.map(x => `<p>${esc(x)}</p>`).join('');
+  if (sj && cmj) n.push(`<p><b>EUR (CMJ / SJ)</b>: ${fmt(cmj/sj,2)} · el CMJ supera el SJ en un ${fmt((cmj/sj-1)*100)} % (millors alçades)</p>`);
+  if (L && R) n.push(`<p><b>Asimetria en CMJ unilateral</b>: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (cama més feble: ${L<R?'esquerra':'dreta'})</p>` + split(L,R,{d:1,u:'cm'}));
+  $('#nJ').hidden = !n.length; $('#nJ').innerHTML = n.join('');
 
-  if (chJ) chJ.destroy();
   const len = Math.max(...keys.map(k => grp(k).length));
-  if (typeof Chart !== 'undefined')
-    chJ = new Chart($('#cJ'), {type:'line', data:{labels:Array.from({length:len},(_,i)=>'Salt '+(i+1)),
-      datasets: keys.map(k => ({label:k, data:grp(k).map(d=>d.h), borderColor:hex(k), backgroundColor:hex(k), tension:.25}))},
-      options:{responsive:true, maintainAspectRatio:false, scales:{y:{title:{display:true,text:'cm'}}}}});
+  mk('cJ', {type:'line', data:{labels:Array.from({length:len},(_,i)=>'Salt '+(i+1)),
+    datasets: keys.map(k => ({label:k, data:grp(k).map(d=>d.h), borderColor:hex(k), backgroundColor:hex(k), tension:.25}))},
+    options:{responsive:true, maintainAspectRatio:false, scales:{y:{title:{display:true,text:'cm'}}}}});
+  mk('cJ2', {type:'bar', data:{labels:keys, datasets:[{data:keys.map(bestOf), backgroundColor:keys.map(hex)}]},
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,title:{display:true,text:'cm'}}}}});
 
   $('#tbJ').innerHTML = '<tr><th>Data</th><th>Tipus</th><th>Costat</th><th>Càrrega</th><th>Caiguda (cm)</th><th>Vol (ms)</th><th>Contacte (ms)</th><th>Alçada (cm)</th><th>RSI</th></tr>' +
     rows.map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.cat)}</td><td class="${d.side}">${d.side ? SIDE[d.side] : ''}</td>
@@ -219,12 +285,12 @@ wire('#fJ','#dJ','#mJ', txt => {
   DJ = parseJ(txt);
   const names = [...new Set(DJ.map(d => d.name||'Atleta'))].sort((a,b)=>a.localeCompare(b,'ca'));
   $('#sJ').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
-  $('#aJ').hidden = false; showJ();
+  $('#aJ').hidden = false; $('#rJ').hidden = false; showJ();
 });
 $('#sJ').addEventListener('change', showJ);
 
 /* ===================== INERCIAL ===================== */
-let DI = [], chI;
+let DI = [];
 
 function parseI(txt){
   const lines = txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l => l.trim());
@@ -254,10 +320,12 @@ function showI(){
   const rows = DI.filter(d => d.name === $('#sI').value);
   const sides = [...new Set(rows.map(d => d.side))].sort();
   const get = (s,ph,k) => rows.filter(d => d.side===s && d.ph===ph && d[k]!=null).map(d => d[k]);
+  const top = max(sides.map(s => max(get(s,'c','pmax'))).filter(v=>v!=null)) || 1;
 
   $('#kI').innerHTML = sides.map(s => `
-    <div class="g" style="--c:${s==='L'?'var(--L)':s==='R'?'var(--R)':'var(--mut)'}"><h3>${esc(cap(SIDE[s]||s||'Sense costat'))}</h3><dl>
-      <dt>Pmàx concèntrica (millor)</dt><dd>${fmt(max(get(s,'c','pmax')),0)} W</dd>
+    <div class="g" style="--c:${s==='L'?'var(--L)':s==='R'?'var(--R)':'var(--mut)'}"><h3>${esc(cap(SIDE[s]||s||'Sense costat'))}</h3>
+      <div class="big">${fmt(max(get(s,'c','pmax')),0)}<small>W · Pmàx concèntrica</small></div>
+      <div class="bar"><i style="width:${(max(get(s,'c','pmax'))||0)/top*100}%"></i></div><dl>
       <dt>Pmàx concèntrica (mitjana)</dt><dd>${fmt(avg(get(s,'c','pmax')),0)} W</dd>
       <dt>Vmàx concèntrica (millor)</dt><dd>${fmt(max(get(s,'c','vmax')),2)} m/s</dd>
       <dt>Fmàx concèntrica (millor)</dt><dd>${fmt(max(get(s,'c','fmax')),0)} N</dd>
@@ -266,9 +334,9 @@ function showI(){
     </dl></div>`).join('');
 
   const L = max(get('L','c','pmax')), R = max(get('R','c','pmax'));
-  $('#nI').textContent = (L!=null && R!=null)
-    ? `Asimetria en Pmàx concèntrica: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (costat més feble: ${L<R?'esquerre':'dret'}).`
-    : "Per calcular l'asimetria calen repeticions dels dos costats.";
+  $('#nI').innerHTML = (L!=null && R!=null)
+    ? `<p><b>Asimetria en Pmàx concèntrica</b>: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (costat més feble: ${L<R?'esquerre':'dret'})</p>` + split(L,R,{d:0,u:'W'})
+    : "<p>Per calcular l'asimetria calen repeticions dels dos costats.</p>";
 
   const ds = [];
   for (const s of sides) for (const ph of ['c','e']){
@@ -277,10 +345,11 @@ function showI(){
       backgroundColor: cssv(s==='R'?'--R':'--L') + (ph==='c'?'':'88')});
   }
   const len = Math.max(...ds.map(d => d.data.length), 0);
-  if (chI) chI.destroy();
-  if (typeof Chart !== 'undefined')
-    chI = new Chart($('#cI'), {type:'bar', data:{labels:Array.from({length:len},(_,i)=>'Rep '+(i+1)), datasets:ds},
-      options:{responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true,title:{display:true,text:'W'}}}}});
+  mk('cI', {type:'bar', data:{labels:Array.from({length:len},(_,i)=>'Rep '+(i+1)), datasets:ds},
+    options:{responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true,title:{display:true,text:'W'}}}}});
+  mk('cI2', {type:'scatter', data:{datasets: sides.map(s => ({label:cap(SIDE[s]||s), backgroundColor:cssv(s==='R'?'--R':'--L'),
+      data: rows.filter(d => d.side===s && d.ph==='c' && d.vmax!=null && d.pmax!=null).map(d => ({x:d.vmax, y:d.pmax}))}))},
+    options:{responsive:true, maintainAspectRatio:false, scales:{x:{title:{display:true,text:'Vmàx (m/s)'}}, y:{title:{display:true,text:'Pmàx (W)'}}}}});
 
   $('#tbI').innerHTML = '<tr><th>Exercici</th><th>Costat</th><th>Fase</th><th>Càrrega (kg)</th><th>Durada (ms)</th><th>Vmàx (m/s)</th><th>Pmàx (W)</th><th>Fmàx (N)</th><th>RFD (N/s)</th><th>Impuls (N·s)</th></tr>' +
     rows.map(d => `<tr><td>${esc(d.ex)}</td><td class="${d.side}">${esc(SIDE[d.side]||d.side)}</td><td>${d.ph==='c'?'Concèntrica':'Excèntrica'}</td>
@@ -291,7 +360,7 @@ wire('#fI','#dI','#mI', txt => {
   DI = parseI(txt);
   const names = [...new Set(DI.map(d => d.name))].sort((a,b)=>a.localeCompare(b,'ca'));
   $('#sI').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
-  $('#aI').hidden = false; showI();
+  $('#aI').hidden = false; $('#rI').hidden = false; showI();
 });
 $('#sI').addEventListener('change', showI);
 </script>
