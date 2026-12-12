@@ -39,8 +39,15 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 .g dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
 .note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:8px 0 16px}
 .note p{margin:4px 0}
-.ex{display:block;font-size:.78rem;line-height:1.35;color:var(--mut);font-weight:400;margin:1px 0 8px}
-details.note summary{cursor:pointer}
+.ex{display:block;font-size:.78rem;line-height:1.3;color:var(--mut);font-weight:400;margin:1px 0 8px}
+.ic{display:inline-block;width:1.5em;text-align:center;margin-right:4px}
+.rm{display:block;position:relative;height:8px;border-radius:4px;margin:2px 0 10px;background:linear-gradient(90deg,#d9534f 0 53.3%,#e8b100 53.3% 66.7%,#2a9d6f 66.7% 100%)}
+.rm i{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
+.gl h3{margin:0 0 8px;font-size:1rem}
+.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
+.chip{display:flex;gap:8px;align-items:flex-start;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:.84rem;line-height:1.3}
+.chip .e{font-size:1.2rem;line-height:1}
+.chip b{display:block}
 .split{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:6px 0;font-size:.85rem;font-weight:650;color:#fff}
 .split span{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
 .split .l{background:#1d6fb8}.split .r{background:#b45f06;justify-content:flex-end}
@@ -97,15 +104,14 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
       <p><label>Atleta: <select id="sI"></select></label></p>
       <div class="kp" id="kI"></div>
       <div class="note" id="nI"></div>
-      <details class="note"><summary><b>Com llegir aquestes dades?</b></summary>
-        <p><b>Fase concèntrica</b>: quan fas força per accelerar el volant d'inèrcia (empènyer o estirar).</p>
-        <p><b>Fase excèntrica</b>: quan el volant torna i l'has de frenar. Frenar bé és tan important com empènyer, i ajuda a protegir músculs i tendons.</p>
-        <p><b>Potència (W, watts)</b>: és la força multiplicada per la velocitat. Indica com d'explosiu és un moviment.</p>
-        <p><b>Força (N, newtons)</b>: quanta empenta fas. Uns 10 N equivalen aproximadament a aguantar 1 kg.</p>
-        <p><b>Velocitat (m/s)</b>: com de ràpid es mou la corda. 1 m/s són 3,6 km/h.</p>
-        <p><b>Esquerra i dreta</b>: si un costat és molt més fort que l'altre (asimetria), convé treballar-lo més.</p>
-        <p>Són valors orientatius per entendre la sessió; no són un diagnòstic mèdic.</p>
-      </details>
+      <div class="note gl" id="gI"><h3>Com llegir-ho</h3><div class="gg">
+        <div class="chip"><span class="e">🔁</span><span><b>Concèntrica</b>Quan empenys i el volant accelera.</span></div>
+        <div class="chip"><span class="e">🛑</span><span><b>Excèntrica</b>Quan el volant torna i el frenes.</span></div>
+        <div class="chip"><span class="e">⚡</span><span><b>Potència (W)</b>Força × velocitat: com d'explosiu ets.</span></div>
+        <div class="chip"><span class="e">💪</span><span><b>Força (N)</b>L'empenta que fas. 10 N ≈ 1 kg.</span></div>
+        <div class="chip"><span class="e">🏃</span><span><b>Velocitat (m/s)</b>1 m/s = 3,6 km/h.</span></div>
+        <div class="chip"><span class="e">↔️</span><span><b>Asimetria</b>Diferència entre esquerra i dreta.</span></div>
+      </div><p class="ex" style="margin:8px 0 0">Valors orientatius; no són un diagnòstic mèdic.</p></div>
       <div class="two">
         <div class="box"><h3>Potència màxima per repetició (W)</h3><div class="cb"><canvas id="cI"></canvas></div></div>
         <div class="box"><h3>Potència vs velocitat (concèntrica)</h3><div class="cb"><canvas id="cI2"></canvas></div></div>
@@ -160,7 +166,7 @@ document.addEventListener('keydown', e => { if (e.key==='Escape') document.query
 /* ---------- Informe descarregable ---------- */
 const REP = {
   J:{title:'Informe de salts', sel:'#sJ', k:'#kJ', n:'#nJ', tb:'#tbJ', ch:['cJ','cJ2']},
-  I:{title:'Informe inercial', sel:'#sI', k:'#kI', n:'#nI', tb:'#tbI', ch:['cI','cI2']}
+  I:{title:'Informe inercial', sel:'#sI', k:'#kI', n:'#nI', tb:'#tbI', ch:['cI','cI2'], gl:'#gI'}
 };
 document.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click', () => {
   const c = REP[b.dataset.rep], ath = $(c.sel).value;
@@ -170,7 +176,7 @@ document.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click',
   const html = `<!doctype html><html lang="ca"><head><meta charset="utf-8"><title>${esc(c.title)} · ${esc(ath)}</title>
 <style>${css} body{padding:24px;max-width:900px;margin:auto}.g,.box,.note{break-inside:avoid}</style></head><body>
 <h1>${esc(c.title)}</h1><p class="sub">Atleta: <b>${esc(ath)}</b> · Generat el ${new Date().toLocaleDateString('ca')}</p>
-${kp}${$(c.n).hidden ? '' : $(c.n).outerHTML}
+${kp}${$(c.n).hidden ? '' : $(c.n).outerHTML}${c.gl ? $(c.gl).outerHTML : ''}
 <div class="box"><h3>Gràfics</h3>${imgs}</div>
 <div class="box"><h3>Detall</h3><div class="wrap">${$(c.tb).outerHTML}</div></div></body></html>`;
   const a = document.createElement('a');
@@ -370,20 +376,16 @@ function showI(){
 function rowI(rows, s, k){
   const g = (ph,f) => rows.filter(d => d.side===s && d.ph===ph && d[f]!=null).map(d => d[f]);
   const pc = g('c','pmax'), pe = g('e','pmax'), vm = max(g('c','vmax')), fm = max(g('c','fmax')), r = avg(pe)/avg(pc);
-  const rt = isNaN(r) ? '' : r>=1 ? 'frenes tan fort com empenys, o més' : r>=.8 ? 'frenes una mica més suau del que empenys' : 'frenes bastant menys del que empenys';
+  const rt = isNaN(r) ? '' : r>=1 ? 'frenes igual o més fort' : r>=.8 ? 'frenes una mica més suau' : 'frenes bastant més suau';
+  const meter = isNaN(r) ? '' : `<span class="rm" title="Ràtio ${fmt(r,2)}"><i style="left:${Math.min(r,1.5)/1.5*100}%"></i></span>`;
   const R = {
-    pm:['Pmàx concèntrica (mitjana)', `${fmt(avg(pc),0)} W`,
-      "Com d'explosiu ets de mitjana. És el moment de més potència de cada repetició (fase d'empènyer), fent-ne la mitjana. Si és molt més baix que el teu millor valor, vol dir que no ets gaire constant."],
-    vm:['Vmàx concèntrica (millor)', `${fmt(vm,2)} m/s`,
-      vm==null ? '' : `La velocitat més alta a què has mogut la corda: ${fmt(vm*3.6,1)} km/h. Com més ràpid, més àgil és el moviment.`],
-    fm:['Fmàx concèntrica (millor)', `${fmt(fm,0)} N`,
-      fm==null ? '' : `La força més gran que has fet, en newtons (N). Equival a aguantar uns ${fmt(fm/9.81,0)} kg.`],
-    pe:['Pmàx excèntrica (millor)', `${fmt(max(pe),0)} W`,
-      "El mateix, però en la fase de frenar el volant quan torna. Mostra la capacitat de frenar amb força."],
-    rt:['Ràtio exc/conc (mitjana Pmàx)', fmt(r,2),
-      isNaN(r) ? '' : `Compara la frenada amb l'empenta: 1 vol dir que són iguals. Aquí ${rt}. Tenir una bona frenada és un bon senyal.`]
+    pm:['⚡','Pmàx concèntrica (mitjana)', `${fmt(avg(pc),0)} W`, "Com d'explosiu ets en empènyer, de mitjana."],
+    vm:['🏃','Vmàx concèntrica (millor)', `${fmt(vm,2)} m/s`, vm==null ? '' : `Velocitat de la corda: ${fmt(vm*3.6,1)} km/h.`],
+    fm:['💪','Fmàx concèntrica (millor)', `${fmt(fm,0)} N`, fm==null ? '' : `Força màxima: com aguantar uns ${fmt(fm/9.81,0)} kg.`],
+    pe:['🛑','Pmàx excèntrica (millor)', `${fmt(max(pe),0)} W`, 'El mateix, però en frenar el volant.'],
+    rt:['⚖️','Ràtio exc/conc (mitjana Pmàx)', fmt(r,2), isNaN(r) ? '' : `1 = frenes igual que empenys. Tu: ${rt}.`]
   }[k];
-  return `<dt>${R[0]}<span class="ex">${R[2]}</span></dt><dd>${R[1]}</dd>`;
+  return `<dt><span class="ic">${R[0]}</span>${R[1]}<span class="ex">${R[3]}</span>${k==='rt' ? meter : ''}</dt><dd>${R[2]}</dd>`;
 }
 
 wire('#fI','#dI','#mI', txt => {
