@@ -15,15 +15,27 @@ h1{font-size:1.6rem;margin:0 0 4px}
 p.sub{color:var(--mut);margin:0 0 20px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 @media (max-width:960px){.cols{grid-template-columns:1fr}}
-.pn{min-width:0;border-top:4px solid var(--ink);padding-top:12px}
+.pn{min-width:0;border-top:4px solid var(--a,var(--ink));padding-top:12px}
 .pn.full{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:16px 24px 48px;border-top:0}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.hd h2{font-size:1.25rem;margin:0}
+.hd h2{font-size:1.25rem;margin:0;display:flex;align-items:center}
+.logo{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:12px;margin-right:12px;flex:none;color:var(--a,var(--ink));background:var(--bg);background:color-mix(in srgb,var(--a,var(--ink)) 14%,transparent)}
+.logo svg{width:32px;height:32px}
 .btn{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
 .btn:hover,.btn:focus-visible{border-color:var(--L)}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
-.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--card)}
-.drop:hover,.drop.on,.drop:focus-within{border-color:var(--L)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:34px 16px;text-align:center;cursor:pointer;background:var(--card);transition:border-color .15s,transform .15s}
+.drop .di{font-size:2.8rem;line-height:1;color:var(--a,var(--L))}
+.drop b{font-size:1.05rem}
+.drop small{color:var(--mut)}
+.drop:hover,.drop.on,.drop:focus-within{border-color:var(--a,var(--L));transform:translateY(-1px)}
+.drop.sm{flex-direction:row;justify-content:center;gap:10px;padding:10px 14px}
+.drop.sm .di{font-size:1.3rem}
+.drop.sm small{display:none}
+#pJ{--a:var(--L)}#pI{--a:var(--R)}
+.steps{list-style:none;display:flex;gap:10px;flex-wrap:wrap;padding:0;margin:0 0 22px}
+.steps li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:.9rem}
+.steps span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:.85rem}
 .msg{margin:8px 0;color:#c0392b;min-height:1.3em}
 select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
 .st{font-size:.95rem;margin:16px 0 8px;color:var(--mut)}
@@ -40,13 +52,14 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 .note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:8px 0 16px}
 .note p{margin:4px 0}
 .ex{display:block;font-size:.78rem;line-height:1.3;color:var(--mut);font-weight:400;margin:1px 0 8px}
-.ic{display:inline-block;width:1.5em;text-align:center;margin-right:4px}
+.ic{display:inline-block;width:1.5em;text-align:center;margin-right:4px;color:var(--c,var(--mut))}
+.svg{width:1.1em;height:1.1em;vertical-align:-.18em}
 .rm{display:block;position:relative;height:8px;border-radius:4px;margin:2px 0 10px;background:linear-gradient(90deg,#d9534f 0 53.3%,#e8b100 53.3% 66.7%,#2a9d6f 66.7% 100%)}
 .rm i{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
 .gl h3{margin:0 0 8px;font-size:1rem}
 .gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
 .chip{display:flex;gap:8px;align-items:flex-start;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:.84rem;line-height:1.3}
-.chip .e{font-size:1.2rem;line-height:1}
+.chip .e{font-size:1.2rem;line-height:1;color:var(--L)}
 .chip b{display:block}
 .split{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:6px 0;font-size:.85rem;font-weight:650;color:#fff}
 .split span{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
@@ -69,16 +82,21 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
 <body>
 <main>
 <h1>Resultats Chronojump</h1>
-<p class="sub">Puja els CSV exportats de Chronojump. Els arxius es processen al teu navegador i no s'envien a cap servidor.</p>
+<p class="sub">Puja els arxius exportats de Chronojump. Es processen al teu navegador i no s'envien a cap servidor.</p>
+<ol class="steps">
+  <li><span>1</span>Exporta les dades de Chronojump</li>
+  <li><span>2</span>Puja l'arxiu al panell que toqui</li>
+  <li><span>3</span>Mira els resultats i descarrega l'informe</li>
+</ol>
 
 <div class="cols">
   <section class="pn" id="pJ" aria-labelledby="tJ">
-    <div class="hd"><h2 id="tJ">Salts</h2>
+    <div class="hd"><h2 id="tJ"><span class="logo" data-logo="jump"></span>Salts</h2>
       <div class="tools">
         <button class="btn" id="rJ" data-rep="J" hidden>Descarrega l'informe</button>
         <button class="btn" data-full="#pJ" aria-pressed="false">Amplia</button>
       </div></div>
-    <label class="drop" id="dJ"><input type="file" id="fJ" accept=".xlsx,.xls,.csv,.txt" hidden>Toca aquí o arrossega l'arxiu de salts (Excel o CSV)</label>
+    <label class="drop" id="dJ"><input type="file" id="fJ" accept=".xlsx,.xls,.csv,.txt" hidden><span class="di" data-i="jump" aria-hidden="true"></span><b>Toca aquí o arrossega l'arxiu de salts</b><small>Excel o CSV de Chronojump</small></label>
     <div class="msg" id="mJ" role="alert"></div>
     <div id="aJ" hidden>
       <p><label>Atleta: <select id="sJ"></select></label></p>
@@ -93,24 +111,24 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
   </section>
 
   <section class="pn" id="pI" aria-labelledby="tI">
-    <div class="hd"><h2 id="tI">Inercial</h2>
+    <div class="hd"><h2 id="tI"><span class="logo" data-logo="ecc"></span>Inercial</h2>
       <div class="tools">
         <button class="btn" id="rI" data-rep="I" hidden>Descarrega l'informe</button>
         <button class="btn" data-full="#pI" aria-pressed="false">Amplia</button>
       </div></div>
-    <label class="drop" id="dI"><input type="file" id="fI" accept=".csv,.txt" hidden>Toca aquí o arrossega el CSV inercial (encoder)</label>
+    <label class="drop" id="dI"><input type="file" id="fI" accept=".csv,.txt" hidden><span class="di" data-i="wheel" aria-hidden="true"></span><b>Toca aquí o arrossega l'arxiu inercial</b><small>CSV de l'encoder (encoder curves table)</small></label>
     <div class="msg" id="mI" role="alert"></div>
     <div id="aI" hidden>
       <p><label>Atleta: <select id="sI"></select></label></p>
       <div class="kp" id="kI"></div>
       <div class="note" id="nI"></div>
       <div class="note gl" id="gI"><h3>Com llegir-ho</h3><div class="gg">
-        <div class="chip"><span class="e">🔁</span><span><b>Concèntrica</b>Quan empenys i el volant accelera.</span></div>
-        <div class="chip"><span class="e">🛑</span><span><b>Excèntrica</b>Quan el volant torna i el frenes.</span></div>
-        <div class="chip"><span class="e">⚡</span><span><b>Potència (W)</b>Força × velocitat: com d'explosiu ets.</span></div>
-        <div class="chip"><span class="e">💪</span><span><b>Força (N)</b>L'empenta que fas. 10 N ≈ 1 kg.</span></div>
-        <div class="chip"><span class="e">🏃</span><span><b>Velocitat (m/s)</b>1 m/s = 3,6 km/h.</span></div>
-        <div class="chip"><span class="e">↔️</span><span><b>Asimetria</b>Diferència entre esquerra i dreta.</span></div>
+        <div class="chip"><span class="e" data-i="up"></span><span><b>Concèntrica</b>Quan empenys i el volant accelera.</span></div>
+        <div class="chip"><span class="e" data-i="down"></span><span><b>Excèntrica</b>Quan el volant torna i el frenes.</span></div>
+        <div class="chip"><span class="e" data-i="bolt"></span><span><b>Potència (W)</b>Força × velocitat: com d'explosiu ets.</span></div>
+        <div class="chip"><span class="e" data-i="arrow"></span><span><b>Força (N)</b>L'empenta que fas. 10 N ≈ 1 kg.</span></div>
+        <div class="chip"><span class="e" data-i="gauge"></span><span><b>Velocitat (m/s)</b>1 m/s = 3,6 km/h.</span></div>
+        <div class="chip"><span class="e" data-i="lr"></span><span><b>Asimetria</b>Diferència entre esquerra i dreta.</span></div>
       </div><p class="ex" style="margin:8px 0 0">Valors orientatius; no són un diagnòstic mèdic.</p></div>
       <div class="two">
         <div class="box"><h3>Potència màxima per repetició (W)</h3><div class="cb"><canvas id="cI"></canvas></div></div>
@@ -137,6 +155,27 @@ const med = a => a.length ? [...a].sort((x,y)=>x-y)[Math.floor(a.length/2)] : nu
 const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const decode = buf => { try { return new TextDecoder('utf-8',{fatal:true}).decode(buf); } catch(e){ return new TextDecoder('windows-1252').decode(buf); } };
 const has = (h,s) => s.length<=3 ? h.split(/[^a-z0-9]+/).includes(s) : h.includes(s);
+const P = {
+  jump:'<path d="M12 17V4M7 9l5-5 5 5M5 20h14"/>',
+  wheel:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6M19 16l-5.2-2.6M5 16l5.2-2.6"/>',
+  up:'<path d="M12 20V6M7 11l5-5 5 5"/>',
+  down:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  arrow:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+  gauge:'<path d="M4 17a8 8 0 0116 0"/><path d="M12 17l4-5"/>',
+  swap:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+  lr:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>'
+};
+const IC = n => `<svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+document.querySelectorAll('[data-i]').forEach(e => e.innerHTML = IC(e.dataset.i));
+const SV = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const LG = {
+  // Atleta en ple salt: braços amunt, cames flexionades i terra
+  jump: SV + '<circle cx="24" cy="8.5" r="3.5"/><path d="M24 14v13M24 17l-8-7M24 17l8-7M24 27l-6 7 3 7M24 27l6 7-3 7M11 44.5h26"/></svg>',
+  // Força excèntrica: la càrrega baixa i el múscul la frena (fletxes que s'hi oposen)
+  ecc: SV + '<path d="M24 6v24M16 22l8 8 8-8M8 38h32M13 34v-8M9.5 29.5L13 26l3.5 3.5M35 34v-8M31.5 29.5L35 26l3.5 3.5"/></svg>'
+};
+document.querySelectorAll('[data-logo]').forEach(e => e.innerHTML = LG[e.dataset.logo]);
 const CH = {};
 const mk = (id, cfg) => { if (CH[id]) CH[id].destroy(); CH[id] = typeof Chart!=='undefined' ? new Chart($('#'+id), cfg) : null; };
 const split = (L,R,unit) => `<div class="split"><span class="l" style="flex:${L}">Esquerra ${fmt(L,unit.d)} ${unit.u}</span><span class="r" style="flex:${R}">Dreta ${fmt(R,unit.d)} ${unit.u}</span></div>`;
@@ -164,21 +203,41 @@ document.querySelectorAll('[data-full]').forEach(b => b.addEventListener('click'
 }));
 document.addEventListener('keydown', e => { if (e.key==='Escape') document.querySelector('.pn.full [data-full]')?.click(); });
 
+/* ---------- Gràfic petit per a l'informe: salts per tipus ---------- */
+function typeChart(ath){
+  if (typeof Chart==='undefined' || !DJ.length) return '';
+  const rows = DJ.filter(d => (d.name||'Atleta') === ath);
+  const key = d => d.cat + (d.side && d.cat.includes('unilateral') ? ' ' + SIDE[d.side] : '');
+  const rank = k => { const i = ORDER.findIndex(o => k.startsWith(o)); return i<0 ? 99 : i; };
+  const keys = [...new Set(rows.map(key))].sort((a,b) => rank(a)-rank(b) || a.localeCompare(b,'ca'));
+  if (!keys.length) return '';
+  const PAL = ['#2a9d6f','#b8458a','#6b5bd6','#a0522d','#5d6f7b','#c9a227'];
+  const col = k => k.endsWith('esquerra') ? '#1d6fb8' : k.endsWith('dreta') ? '#e0891a' : PAL[keys.indexOf(k)%PAL.length];
+  const n = k => rows.filter(d => key(d)===k).length;
+  const cv = document.createElement('canvas'); cv.width = 460; cv.height = 210;
+  const ch = new Chart(cv, {type:'doughnut',
+    data:{labels:keys.map(k => `${k} (${n(k)})`), datasets:[{data:keys.map(n), backgroundColor:keys.map(col), borderColor:'#fff'}]},
+    options:{responsive:false, animation:false, plugins:{legend:{position:'right', labels:{boxWidth:12, font:{size:12}}}}}});
+  const img = ch.toBase64Image(); ch.destroy(); return img;
+}
+
 /* ---------- Informe descarregable ---------- */
 const REP = {
-  J:{title:'Informe de salts', sel:'#sJ', k:'#kJ', n:'#nJ', tb:'#tbJ', ch:['cJ','cJ2']},
-  I:{title:'Informe inercial', sel:'#sI', k:'#kI', n:'#nI', tb:'#tbI', ch:['cI','cI2'], gl:'#gI'}
+  J:{title:'Informe de salts', sel:'#sJ', k:'#kJ', n:'#nJ', tb:'#tbJ', ch:['cJ','cJ2'], extra:typeChart, logo:'jump', col:'#1d6fb8'},
+  I:{title:'Informe inercial', sel:'#sI', k:'#kI', n:'#nI', tb:'#tbI', ch:['cI','cI2'], gl:'#gI', logo:'ecc', col:'#e0891a'}
 };
 document.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click', () => {
   const c = REP[b.dataset.rep], ath = $(c.sel).value;
   const css = $('style').textContent.replace(/@media \(prefers-color-scheme:dark\)\{:root\{[^}]*\}\}/, '');
   const imgs = c.ch.map(id => CH[id] ? `<img alt="" style="max-width:100%" src="${CH[id].toBase64Image()}">` : '').join('');
+  const xi = c.extra ? c.extra(ath) : '';
+  const extra = xi ? `<div class="box"><h3>Salts per tipus</h3><img alt="" src="${xi}"></div>` : '';
   const kp = $(c.k).classList.contains('kp') ? `<div class="kp">${$(c.k).innerHTML}</div>` : $(c.k).innerHTML;
   const html = `<!doctype html><html lang="ca"><head><meta charset="utf-8"><title>${esc(c.title)} · ${esc(ath)}</title>
-<style>${css} body{padding:24px;max-width:900px;margin:auto}.g,.box,.note{break-inside:avoid}</style></head><body>
-<h1>${esc(c.title)}</h1><p class="sub">Atleta: <b>${esc(ath)}</b> · Generat el ${new Date().toLocaleDateString('ca')}</p>
+<style>${css} body{padding:24px;max-width:900px;margin:auto}h1{display:flex;align-items:center}.g,.box,.note{break-inside:avoid}</style></head><body>
+<h1><span class="logo" style="--a:${c.col}">${LG[c.logo]}</span>${esc(c.title)}</h1><p class="sub">Atleta: <b>${esc(ath)}</b> · Generat el ${new Date().toLocaleDateString('ca')}</p>
 ${kp}${$(c.n).hidden ? '' : $(c.n).outerHTML}${c.gl ? $(c.gl).outerHTML : ''}
-<div class="box"><h3>Gràfics</h3>${imgs}</div>
+${extra}<div class="box"><h3>Gràfics</h3>${imgs}</div>
 <div class="box"><h3>Detall</h3><div class="wrap">${$(c.tb).outerHTML}</div></div></body></html>`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([html], {type:'text/html'}));
@@ -337,7 +396,7 @@ wire('#fJ','#dJ','#mJ', (buf, name) => {
   DJ = /\.xlsx?$/i.test(name) ? parseX(buf) : parseJ(decode(buf));
   const names = [...new Set(DJ.map(d => d.name||'Atleta'))].sort((a,b)=>a.localeCompare(b,'ca'));
   $('#sJ').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
-  $('#aJ').hidden = false; $('#rJ').hidden = false; showJ();
+  $('#aJ').hidden = false; $('#rJ').hidden = false; $('#dJ').classList.add('sm'); showJ();
 });
 $('#sJ').addEventListener('change', showJ);
 
@@ -414,11 +473,11 @@ function rowI(rows, s, k){
   const rt = isNaN(r) ? '' : r>=1 ? 'frenes igual o més fort' : r>=.8 ? 'frenes una mica més suau' : 'frenes bastant més suau';
   const meter = isNaN(r) ? '' : `<span class="rm" title="Ràtio ${fmt(r,2)}"><i style="left:${Math.min(r,1.5)/1.5*100}%"></i></span>`;
   const R = {
-    pm:['⚡','Pmàx concèntrica (mitjana)', `${fmt(avg(pc),0)} W`, "Com d'explosiu ets en empènyer, de mitjana."],
-    vm:['🏃','Vmàx concèntrica (millor)', `${fmt(vm,2)} m/s`, vm==null ? '' : `Velocitat de la corda: ${fmt(vm*3.6,1)} km/h.`],
-    fm:['💪','Fmàx concèntrica (millor)', `${fmt(fm,0)} N`, fm==null ? '' : `Força màxima: com aguantar uns ${fmt(fm/9.81,0)} kg.`],
-    pe:['🛑','Pmàx excèntrica (millor)', `${fmt(max(pe),0)} W`, 'El mateix, però en frenar el volant.'],
-    rt:['⚖️','Ràtio exc/conc (mitjana Pmàx)', fmt(r,2), isNaN(r) ? '' : `1 = frenes igual que empenys. Tu: ${rt}.`]
+    pm:[IC('bolt'),'Pmàx concèntrica (mitjana)', `${fmt(avg(pc),0)} W`, "Com d'explosiu ets en empènyer, de mitjana."],
+    vm:[IC('gauge'),'Vmàx concèntrica (millor)', `${fmt(vm,2)} m/s`, vm==null ? '' : `Velocitat de la corda: ${fmt(vm*3.6,1)} km/h.`],
+    fm:[IC('arrow'),'Fmàx concèntrica (millor)', `${fmt(fm,0)} N`, fm==null ? '' : `Força màxima: com aguantar uns ${fmt(fm/9.81,0)} kg.`],
+    pe:[IC('down'),'Pmàx excèntrica (millor)', `${fmt(max(pe),0)} W`, 'El mateix, però en frenar el volant.'],
+    rt:[IC('swap'),'Ràtio exc/conc (mitjana Pmàx)', fmt(r,2), isNaN(r) ? '' : `1 = frenes igual que empenys. Tu: ${rt}.`]
   }[k];
   return `<dt><span class="ic">${R[0]}</span>${R[1]}<span class="ex">${R[3]}</span>${k==='rt' ? meter : ''}</dt><dd>${R[2]}</dd>`;
 }
@@ -427,7 +486,7 @@ wire('#fI','#dI','#mI', buf => {
   DI = parseI(decode(buf));
   const names = [...new Set(DI.map(d => d.name))].sort((a,b)=>a.localeCompare(b,'ca'));
   $('#sI').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
-  $('#aI').hidden = false; $('#rI').hidden = false; showI();
+  $('#aI').hidden = false; $('#rI').hidden = false; $('#dI').classList.add('sm'); showI();
 });
 $('#sI').addEventListener('change', showI);
 </script>
