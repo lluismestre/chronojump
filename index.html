@@ -78,7 +78,7 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
         <button class="btn" id="rJ" data-rep="J" hidden>Descarrega l'informe</button>
         <button class="btn" data-full="#pJ" aria-pressed="false">Amplia</button>
       </div></div>
-    <label class="drop" id="dJ"><input type="file" id="fJ" accept=".csv,.txt" hidden>Toca aquí o arrossega el CSV de salts</label>
+    <label class="drop" id="dJ"><input type="file" id="fJ" accept=".xlsx,.xls,.csv,.txt" hidden>Toca aquí o arrossega l'arxiu de salts (Excel o CSV)</label>
     <div class="msg" id="mJ" role="alert"></div>
     <div id="aJ" hidden>
       <p><label>Atleta: <select id="sJ"></select></label></p>
@@ -122,6 +122,7 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
 </div>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 const $ = s => document.querySelector(s);
@@ -144,7 +145,7 @@ function wire(inp, drop, msg, onText){
   const go = file => {
     if (!file) return; $(msg).textContent = '';
     const r = new FileReader();
-    r.onload = () => { try { onText(decode(r.result)); } catch(e){ $(msg).textContent = e.message; } };
+    r.onload = () => { try { onText(r.result, file.name); } catch(e){ $(msg).textContent = e.message; } };
     r.readAsArrayBuffer(file);
   };
   $(inp).addEventListener('change', e => go(e.target.files[0]));
@@ -191,25 +192,52 @@ const SYN = {
   height:['altura','height','alcada'], fall:['caida','fall','caiguda'],
   weight:['carga','carrega','weight','peso','pes','extra'], date:['fecha','date','data'],
   desc:['descripcion','description','descripcio','comentario','comment'],
-  type:['tipo','type','tipus'], person:['persona','person','nombre','nom','name','jugador','atleta','athlete','subject']
+  type:['tipo','type','tipus'], person:['persona','person','nombre','nom','name','jugador','atleta','athlete','subject'],
+  power:['potencia','power'], stiff:['rigidez','stiffness','rigidesa'], rsi:['rsi']
 };
 const ORDER = ['SJ','SJ amb càrrega','CMJ','CMJ unilateral','ABK','DJ'];
 let DJ = [];
 
 function mapCols(cells){
   const H = cells.map(norm), c = {};
-  H.forEach((h,i) => { for (const k of Object.keys(SYN)) if (c[k]==null && SYN[k].some(s => has(h,s))) { c[k]=i; break; } });
+  H.forEach((h,i) => {
+    if (has(h,'id')) return;                         // salta ID d'atleta, de sessió, de salt...
+    for (const k of Object.keys(SYN)) if (c[k]==null && SYN[k].some(s => has(h,s))) { c[k]=i; break; }
+  });
   c._h = H; return c;
 }
+const xdate = v => typeof v==='number' && v>20000 ? new Date((v-25569)*864e5).toLocaleDateString('ca') : String(v??'').trim();
 
 function parseJ(txt){
   const lines = txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l => l.trim());
   const sep = [';','\t',','].map(s => [s,(lines[0]||'').split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
-  const num = v => { const s = String(v??''); const n = parseFloat(sep===',' ? s : s.replace(',','.')); return isNaN(n)?null:n; };
+  return buildJ(lines.map(l => l.split(sep)), sep);
+}
+function parseX(buf){
+  if (typeof XLSX==='undefined') throw new Error("No s'ha pogut carregar el lector d'Excel. Comprova la connexió a Internet.");
+  const wb = XLSX.read(buf, {type:'array'});
+  let err;
+  for (const n of wb.SheetNames){
+    try { return buildJ(XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, raw:true, defval:''}), ';'); }
+    catch(e){ err = e; }
+  }
+  throw err;
+}
+
+function buildJ(T, sep){
+  const num = v => { if (typeof v==='number') return v; const s = String(v??''); const n = parseFloat(sep===',' ? s : s.replace(',','.')); return isNaN(n)?null:n; };
+  const txt = v => String(v??'').trim();
+  T = T.filter(r => r.some(v => txt(v)!==''));
   let hi = -1, c;
-  for (let i=0; i<Math.min(lines.length,30); i++){ c = mapCols(lines[i].split(sep)); if (c.tv!=null || c.height!=null) { hi = i; break; } }
+  for (const strict of [true,false]){
+    for (let i=0; i<Math.min(T.length,200); i++){
+      c = mapCols(T[i].map(String));
+      if (strict ? (c.tv!=null && c.type!=null) : (c.tv!=null || c.height!=null)) { hi = i; break; }
+    }
+    if (hi>=0) break;
+  }
   if (hi<0) throw new Error("No trobo columnes de temps de vol (TV) ni d'alçada a l'arxiu. Exporta la taula de salts de Chronojump.");
-  const X = lines.slice(hi+1).map(l => l.split(sep));
+  const X = T.slice(hi+1);
   const col = k => c[k]==null ? [] : X.map(r => num(r[c[k]])).filter(v => v!=null);
   const msCol = k => c[k]!=null && (has(c._h[c[k]],'ms') || med(col(k))>5);
   const tvMs = msCol('tv'), tcMs = msCol('tc');
@@ -223,13 +251,16 @@ function parseJ(txt){
     if (h==null && tvS!=null) h = 9.81*tvS*tvS/8*100;
     if (h==null) continue;
     const tcRaw = c.tc!=null ? num(r[c.tc]) : null;
-    const tc = tcRaw==null ? null : (tcMs ? tcRaw : tcRaw*1000);
-    const type = c.type!=null ? (r[c.type]||'').trim() : '';
-    const desc = c.desc!=null ? (r[c.desc]||'').trim() : '';
+    const tc = tcRaw>0 ? (tcMs ? tcRaw : tcRaw*1000) : null;   // 0 = salt sense contacte
+    const type = c.type!=null ? txt(r[c.type]) : '';
+    const desc = c.desc!=null ? txt(r[c.desc]) : '';
     const load = c.weight!=null ? num(r[c.weight]) : null;
     const t = norm(type), tx = ' '+norm(type+' '+desc)+' ';
+    const sl = /^sl/.test(t) || t.includes('unilat');            // p. ex. slCMJleft / slCMJright
     let side = '';
-    if (/[^a-z](l|izq\w*|left|esq\w*)[^a-z]/.test(tx)) side = 'L';
+    if (/left|esq|izq/.test(t)) side = 'L';
+    else if (/right|dre|der/.test(t)) side = 'R';
+    else if (/[^a-z](l|izq\w*|left|esq\w*)[^a-z]/.test(tx)) side = 'L';
     else if (/[^a-z](r|der\w*|right|dre\w*)[^a-z]/.test(tx)) side = 'R';
     let cat;
     if (/^dj|drop/.test(t)) cat = 'DJ';
@@ -238,12 +269,14 @@ function parseJ(txt){
     else if (/cmj/.test(t)) cat = 'CMJ';
     else if (/abk|abalakov/.test(t)) cat = 'ABK';
     else cat = type || 'Salt';
-    if ((t.includes('unilat') || side) && cat!=='DJ' && !/unilateral/.test(cat)) cat += ' unilateral';
+    if ((sl || side) && cat!=='DJ' && !/unilateral/.test(cat)) cat += ' unilateral';
+    const pw = c.power!=null ? num(r[c.power]) : null, st = c.stiff!=null ? num(r[c.stiff]) : null;
     rows.push({
-      name: c.person!=null ? (r[c.person]||'').replace(/\s+/g,' ').trim() : 'Atleta',
-      date: c.date!=null ? (r[c.date]||'').trim() : '', cat, side, load,
+      name: c.person!=null ? txt(r[c.person]).replace(/\s+/g,' ') : 'Atleta',
+      date: c.date!=null ? xdate(r[c.date]) : '', cat, side, load,
       fall: c.fall!=null ? num(r[c.fall]) : null,
-      tv: tvS==null ? null : tvS*1000, tc, h, rsi: tc ? (h/100)/(tc/1000) : null
+      tv: tvS==null ? null : tvS*1000, tc, h, rsi: tc ? (h/100)/(tc/1000) : null,
+      pw: pw>0 ? pw : null, st: st>0 ? st : null
     });
   }
   if (!rows.length) throw new Error("No he trobat salts a l'arxiu.");
@@ -263,7 +296,7 @@ function showJ(){
 
   const card = k => {
     const g = grp(k), H = g.map(d=>d.h), TV = g.map(d=>d.tv).filter(v=>v!=null), TC = g.map(d=>d.tc).filter(v=>v!=null),
-      RSI = g.map(d=>d.rsi).filter(v=>v!=null), LD = g.map(d=>d.load).filter(v=>v>0);
+      RSI = g.map(d=>d.rsi).filter(v=>v!=null), LD = g.map(d=>d.load).filter(v=>v>0), PW = g.map(d=>d.pw).filter(v=>v!=null), ST = g.map(d=>d.st).filter(v=>v!=null);
     return `<div class="g" style="--c:${colorOf(k)}"><h3>${esc(k)}</h3>
       <div class="big">${fmt(max(H))}<small>cm · millor</small></div>
       <div class="bar"><i style="width:${bestOf(k)/top*100}%"></i></div><dl>
@@ -272,7 +305,9 @@ function showJ(){
       ${TV.length ? `<dt>Temps de vol (millor)</dt><dd>${fmt(max(TV),0)} ms</dd>` : ''}
       ${TC.length ? `<dt>Contacte (mitjà)</dt><dd>${fmt(avg(TC),0)} ms</dd>` : ''}
       ${RSI.length ? `<dt>RSI (millor / mitjana)</dt><dd>${fmt(max(RSI),2)} / ${fmt(avg(RSI),2)}</dd>` : ''}
-      ${LD.length ? `<dt>Càrrega (mitjana)</dt><dd>${fmt(avg(LD),1)}</dd>` : ''}
+      ${LD.length ? `<dt>Càrrega (mitjana)</dt><dd>${fmt(avg(LD),1)} kg</dd>` : ''}
+      ${PW.length ? `<dt>Potència estimada (millor)<span class="ex">Càlcul orientatiu a partir de l'alçada i el pes.</span></dt><dd>${fmt(max(PW),0)} W</dd>` : ''}
+      ${ST.length ? `<dt>Rigidesa (mitjana)<span class="ex">Com de ferma és la cama en tocar el terra: més alt sol voler dir resposta més ràpida.</span></dt><dd>${fmt(avg(ST),0)} N/m</dd>` : ''}
     </dl></div>`;
   };
   const two = keys.filter(k => grp(k).some(d => d.tc!=null)), one = keys.filter(k => !two.includes(k));
@@ -282,7 +317,7 @@ function showJ(){
   const best = k => max(rows.filter(d => d.cat===k).map(d=>d.h));
   const bs = s => max(rows.filter(d => d.cat==='CMJ unilateral' && d.side===s).map(d=>d.h));
   const sj = best('SJ'), cmj = best('CMJ'), L = bs('L'), R = bs('R'), n = [];
-  if (sj && cmj) n.push(`<p><b>EUR (CMJ / SJ)</b>: ${fmt(cmj/sj,2)} · el CMJ supera el SJ en un ${fmt((cmj/sj-1)*100)} % (millors alçades)</p>`);
+  if (sj && cmj) n.push(`<p><b>EUR (CMJ / SJ)</b>: ${fmt(cmj/sj,2)} · ${cmj>=sj ? `el CMJ supera el SJ en un ${fmt((cmj/sj-1)*100)} %` : `el CMJ és un ${fmt((1-cmj/sj)*100)} % inferior al SJ`} (millors alçades)</p>`);
   if (L && R) n.push(`<p><b>Asimetria en CMJ unilateral</b>: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (cama més feble: ${L<R?'esquerra':'dreta'})</p>` + split(L,R,{d:1,u:'cm'}));
   $('#nJ').hidden = !n.length; $('#nJ').innerHTML = n.join('');
 
@@ -293,13 +328,13 @@ function showJ(){
   mk('cJ2', {type:'bar', data:{labels:keys, datasets:[{data:keys.map(bestOf), backgroundColor:keys.map(hex)}]},
     options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,title:{display:true,text:'cm'}}}}});
 
-  $('#tbJ').innerHTML = '<tr><th>Data</th><th>Tipus</th><th>Costat</th><th>Càrrega</th><th>Caiguda (cm)</th><th>Vol (ms)</th><th>Contacte (ms)</th><th>Alçada (cm)</th><th>RSI</th></tr>' +
+  $('#tbJ').innerHTML = '<tr><th>Data</th><th>Tipus</th><th>Costat</th><th>Càrrega</th><th>Caiguda (cm)</th><th>Vol (ms)</th><th>Contacte (ms)</th><th>Alçada (cm)</th><th>RSI</th><th>Potència (W)</th><th>Rigidesa (N/m)</th></tr>' +
     rows.map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.cat)}</td><td class="${d.side}">${d.side ? SIDE[d.side] : ''}</td>
-      <td>${fmt(d.load,1)}</td><td>${fmt(d.fall,0)}</td><td>${fmt(d.tv,0)}</td><td>${fmt(d.tc,0)}</td><td>${fmt(d.h)}</td><td>${fmt(d.rsi,2)}</td></tr>`).join('');
+      <td>${fmt(d.load,1)}</td><td>${fmt(d.fall,0)}</td><td>${fmt(d.tv,0)}</td><td>${fmt(d.tc,0)}</td><td>${fmt(d.h)}</td><td>${fmt(d.rsi,2)}</td><td>${fmt(d.pw,0)}</td><td>${fmt(d.st,0)}</td></tr>`).join('');
 }
 
-wire('#fJ','#dJ','#mJ', txt => {
-  DJ = parseJ(txt);
+wire('#fJ','#dJ','#mJ', (buf, name) => {
+  DJ = /\.xlsx?$/i.test(name) ? parseX(buf) : parseJ(decode(buf));
   const names = [...new Set(DJ.map(d => d.name||'Atleta'))].sort((a,b)=>a.localeCompare(b,'ca'));
   $('#sJ').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
   $('#aJ').hidden = false; $('#rJ').hidden = false; showJ();
@@ -388,8 +423,8 @@ function rowI(rows, s, k){
   return `<dt><span class="ic">${R[0]}</span>${R[1]}<span class="ex">${R[3]}</span>${k==='rt' ? meter : ''}</dt><dd>${R[2]}</dd>`;
 }
 
-wire('#fI','#dI','#mI', txt => {
-  DI = parseI(txt);
+wire('#fI','#dI','#mI', buf => {
+  DI = parseI(decode(buf));
   const names = [...new Set(DI.map(d => d.name))].sort((a,b)=>a.localeCompare(b,'ca'));
   $('#sI').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
   $('#aI').hidden = false; $('#rI').hidden = false; showI();
