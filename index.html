@@ -305,15 +305,15 @@ function reportHTML(kind){
   const extra = xi ? `<div class="box"><h3>Salts per tipus</h3><img alt="" src="${xi}"></div>` : '';
   const kp = $(c.k).classList.contains('kp') ? `<div class="kp">${$(c.k).innerHTML}</div>` : $(c.k).innerHTML;
   const html = `<!doctype html><html lang="ca"><head><meta charset="utf-8"><title>${esc(c.title)} · ${esc(ath)}</title>
-<style>${css} body{padding:24px;max-width:900px;margin:auto}h1{display:flex;align-items:center}.g,.box,.note{break-inside:avoid}</style></head><body style="--a:${c.col}">
-<h1><span class="logo" style="--a:${c.col}">${LG[c.logo]}</span>${esc(c.title)}</h1><p class="sub">Atleta: <b>${esc(ath)}</b> · Generat el ${new Date().toLocaleDateString('ca')}</p>
+<style>${css} body{padding:24px;max-width:900px;margin:auto}h1{display:flex;align-items:center;font-size:2rem}.eyebrow{margin:0 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;font-weight:600}.g,.box,.note{break-inside:avoid}</style></head><body style="--a:${c.col}">
+<p class="eyebrow">${esc(c.title)}</p><h1><span class="logo" style="--a:${c.col}">${LG[c.logo]}</span>${esc(ath)}</h1><p class="sub">Generat el ${new Date().toLocaleDateString('ca')}</p>
 ${kp}${$(c.n).hidden ? '' : $(c.n).outerHTML}${c.cmp && !$(c.cmp).hidden ? $(c.cmp).outerHTML : ''}${c.gl ? $(c.gl).outerHTML : ''}
 ${extra}<div class="box"><h3>Gràfics</h3>${imgs}</div>
 <div class="box"><h3>Detall</h3><div class="wrap">${$(c.tb).outerHTML}</div></div></body></html>`;
   return html;
 }
 const today = () => new Date().toISOString().slice(0,10);
-const fname = (kind, ath) => `${REP[kind].title.toLowerCase().replace(/\s+/g,'-')}-${norm(ath).replace(/[^a-z0-9]+/g,'-')}-${today()}.html`;
+const fname = (kind, ath) => `${REP[kind].title} - ${ath.replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()} - ${today()}.html`;
 function save(name, blob){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
