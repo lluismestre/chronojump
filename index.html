@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Lluís Mestre">
 <title>Resultats Chronojump · Salts i inercial</title>
 <style>
 :root{--bg:#f2f5f7;--card:#fff;--ink:#14232e;--mut:#5d6f7b;--line:#d9e1e6;--L:#1d6fb8;--R:#e0891a;--ok:#1f7a4d;--lo:#b45f06}
@@ -45,6 +46,8 @@ p.sub{color:var(--mut);margin:0 0 20px}
 select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
 input[type=number]{font:inherit;padding:7px 10px;width:90px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .wl{margin-left:14px;white-space:nowrap}
+.pw{margin:32px 0 0;padding-top:12px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:.85rem;break-inside:avoid}
+.pw b{color:var(--ink)}
 .lgd{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--mut);margin:0 0 6px}
 .lgd i{display:inline-block;width:18px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
 .cr{display:grid;grid-template-columns:minmax(120px,1.1fr) 1.5fr auto auto;gap:6px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:.88rem}
@@ -119,10 +122,18 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
     <label class="drop" id="dJ"><input type="file" id="fJ" accept=".xlsx,.xls,.csv,.txt" hidden><span class="di" aria-hidden="true"><span data-logo="jump"></span><span class="ub" data-i="up"></span></span><b>Toca aquí o arrossega l'arxiu de salts</b><small>Excel o CSV de Chronojump</small></label>
     <div class="msg" id="mJ" role="alert"></div>
     <div id="aJ" hidden>
-      <p><label>Atleta: <select id="sJ"></select></label><label class="wl">Pes (kg): <input type="number" id="wJ" min="20" max="250" step="0.1" placeholder="kg"></label></p>
+      <p><label>Atleta: <select id="sJ"></select></label></p>
       <div id="kJ"></div>
       <div class="note" id="nJ"></div>
       <div class="box" id="cmpJ" hidden><h3>Comparativa amb el grup <small style="color:var(--mut);font-weight:400">· millor valor de cada atleta</small></h3><div id="cmJ"></div></div>
+      <div class="note gl" id="gJ"><h3>Com llegir-ho</h3><div class="gg">
+        <div class="chip"><span class="e" data-i="up"></span><span><b>Alçada (cm)</b>Quant puges: es calcula amb el temps que estàs a l'aire.</span></div>
+        <div class="chip"><span class="e" data-i="gauge"></span><span><b>Temps de vol (ms)</b>Els mil·lisegons que passes a l'aire.</span></div>
+        <div class="chip"><span class="e" data-i="swap"></span><span><b>EUR (CMJ / SJ)</b>Mostra com aprofites l'estirament previ del múscul.</span></div>
+        <div class="chip"><span class="e" data-i="bolt"></span><span><b>RSI (DJ)</b>Alçada entre temps de contacte: com més alt, més reactiu.</span></div>
+        <div class="chip"><span class="e" data-i="lr"></span><span><b>Asimetria</b>Diferència entre cama esquerra i dreta.</span></div>
+        <div class="chip"><span class="e" data-i="arrow"></span><span><b>Potència estimada</b>Càlcul orientatiu a partir de l'alçada i el pes.</span></div>
+      </div><p class="ex" style="margin:8px 0 0">Valors orientatius; no són un diagnòstic mèdic.</p></div>
       <div class="two">
         <div class="box"><h3>Evolució de l'alçada (cm)</h3><div class="cb"><canvas id="cJ"></canvas></div></div>
         <div class="box"><h3>Millor alçada per tipus (cm)</h3><div class="cb"><canvas id="cJ2"></canvas></div></div>
@@ -141,8 +152,8 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
     <label class="drop" id="dI"><input type="file" id="fI" accept=".csv,.txt" hidden><span class="di" aria-hidden="true"><span data-logo="ecc"></span><span class="ub" data-i="up"></span></span><b>Toca aquí o arrossega l'arxiu inercial</b><small>CSV de l'encoder (encoder curves table)</small></label>
     <div class="msg" id="mI" role="alert"></div>
     <div id="aI" hidden>
-      <p><label>Atleta: <select id="sI"></select></label><label class="wl">Pes (kg): <input type="number" id="wI" min="20" max="250" step="0.1" placeholder="kg"></label></p>
-      <div class="kp" id="kI"></div>
+      <p><label>Atleta: <select id="sI"></select></label></p>
+      <div id="kI"></div>
       <div class="note" id="nI"></div>
       <div class="box" id="cmpI" hidden><h3>Comparativa amb el grup <small style="color:var(--mut);font-weight:400">· millor valor de cada atleta</small></h3><div id="cmI"></div></div>
       <div class="note gl" id="gI"><h3>Com llegir-ho</h3><div class="gg">
@@ -154,13 +165,14 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
         <div class="chip"><span class="e" data-i="lr"></span><span><b>Asimetria</b>Diferència entre esquerra i dreta.</span></div>
       </div><p class="ex" style="margin:8px 0 0">Valors orientatius; no són un diagnòstic mèdic.</p></div>
       <div class="two">
-        <div class="box"><h3>Potència màxima per repetició (W)</h3><div class="cb"><canvas id="cI"></canvas></div></div>
-        <div class="box"><h3>Potència vs velocitat (concèntrica)</h3><div class="cb"><canvas id="cI2"></canvas></div></div>
+        <div class="box"><h3>Evolució de la potència (W)</h3><div class="cb"><canvas id="cI"></canvas></div></div>
+        <div class="box"><h3>Millor potència per tipus (W)</h3><div class="cb"><canvas id="cI2"></canvas></div></div>
       </div>
       <div class="box"><h3>Detall de les repeticions</h3><div class="wrap"><table id="tbI"></table></div></div>
     </div>
   </section>
 </div>
+<footer class="pw">Powered by <b>Lluís Mestre</b></footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -260,13 +272,12 @@ function cmpJ(){
 function cmpI(){
   const me = $('#sI').value, names = [...new Set(DI.map(d => d.name))];
   if (names.length<2) return '';
-  const best = (nm,s,ph,f) => max(DI.filter(d => d.name===nm && d.side===s && d.ph===ph && d[f]!=null).map(d => d[f]));
-  const M = [['Pmàx concèntrica','c','pmax','W',0],['Vmàx concèntrica','c','vmax','m/s',2],['Fmàx concèntrica','c','fmax','N',0],['Pmàx excèntrica','e','pmax','W',0]];
-  const groups = [...new Set(DI.map(d => d.side))].sort().map(s => ({
-    title: cap(SIDE[s]||s||'Sense costat'),
-    rows: M.map(([l,ph,f,u,dd]) => cmpRow(l, names.map(nm => best(nm,s,ph,f)).filter(v => v!=null), best(me,s,ph,f), u, dd))
-  }));
-  return cmpWrap(groups, names.length);
+  const keys = [...new Set(DI.map(iKey))].sort((a,b) => a.localeCompare(b,'ca'));
+  const best = (nm,k,ph) => max(DI.filter(d => d.name===nm && iKey(d)===k && d.ph===ph && d.pmax!=null).map(d => d.pmax));
+  const rows = [];
+  for (const k of keys) for (const [ph,lab] of [['c','potència concèntrica'],['e','potència excèntrica']])
+    rows.push(cmpRow(`${k} · ${lab}`, names.map(nm => best(nm,k,ph)).filter(v => v!=null), best(me,k,ph), 'W', 0));
+  return cmpWrap([{title:'', rows}], names.length);
 }
 function showCmp(k){
   const html = k==='J' ? cmpJ() : cmpI();
@@ -292,24 +303,41 @@ function typeChart(ath){
   const img = ch.toBase64Image(); ch.destroy(); return img;
 }
 
+function typeChartI(ath){
+  if (typeof Chart==='undefined' || !DI.length) return '';
+  const rows = DI.filter(d => d.name===ath && d.ph==='c');
+  const keys = [...new Set(rows.map(iKey))].sort((a,b) => a.localeCompare(b,'ca'));
+  if (!keys.length) return '';
+  const PAL = ['#2a9d6f','#b8458a','#6b5bd6','#a0522d','#5d6f7b','#c9a227'];
+  const sd = k => iSide(rows.find(d => iKey(d)===k));
+  const col = k => sd(k)==='L' ? '#1d6fb8' : sd(k)==='R' ? '#e0891a' : PAL[keys.indexOf(k)%PAL.length];
+  const n = k => rows.filter(d => iKey(d)===k).length;
+  const cv = document.createElement('canvas'); cv.width = 460; cv.height = 210;
+  const ch = new Chart(cv, {type:'doughnut',
+    data:{labels:keys.map(k => `${k} (${n(k)})`), datasets:[{data:keys.map(n), backgroundColor:keys.map(col), borderColor:'#fff'}]},
+    options:{responsive:false, animation:false, plugins:{legend:{position:'right', labels:{boxWidth:12, font:{size:12}}}}}});
+  const img = ch.toBase64Image(); ch.destroy(); return img;
+}
+
 /* ---------- Informe descarregable ---------- */
 const REP = {
-  J:{title:'Informe de salts', sel:'#sJ', k:'#kJ', n:'#nJ', tb:'#tbJ', ch:['cJ','cJ2'], extra:typeChart, cmp:'#cmpJ', logo:'jump', col:'#1d6fb8'},
-  I:{title:'Informe inercial', sel:'#sI', k:'#kI', n:'#nI', tb:'#tbI', ch:['cI','cI2'], gl:'#gI', cmp:'#cmpI', logo:'ecc', col:'#e0891a'}
+  J:{title:'Informe de salts', sel:'#sJ', k:'#kJ', n:'#nJ', tb:'#tbJ', ch:['cJ','cJ2'], extra:typeChart, xt:'Salts per tipus', gl:'#gJ', cmp:'#cmpJ', logo:'jump', col:'#1d6fb8'},
+  I:{title:'Informe inercial', sel:'#sI', k:'#kI', n:'#nI', tb:'#tbI', ch:['cI','cI2'], extra:typeChartI, xt:'Repeticions per tipus', gl:'#gI', cmp:'#cmpI', logo:'ecc', col:'#e0891a'}
 };
 function reportHTML(kind){
   const c = REP[kind], ath = $(c.sel).value;
   const css = $('style').textContent.replace(/@media \(prefers-color-scheme:dark\)\{:root\{[^}]*\}\}/, '');
   const imgs = c.ch.map(id => CH[id] ? `<img alt="" style="max-width:100%" src="${CH[id].toBase64Image()}">` : '').join('');
   const xi = c.extra ? c.extra(ath) : '';
-  const extra = xi ? `<div class="box"><h3>Salts per tipus</h3><img alt="" src="${xi}"></div>` : '';
+  const extra = xi ? `<div class="box"><h3>${c.xt}</h3><img alt="" src="${xi}"></div>` : '';
   const kp = $(c.k).classList.contains('kp') ? `<div class="kp">${$(c.k).innerHTML}</div>` : $(c.k).innerHTML;
   const html = `<!doctype html><html lang="ca"><head><meta charset="utf-8"><title>${esc(c.title)} · ${esc(ath)}</title>
 <style>${css} body{padding:24px;max-width:900px;margin:auto}h1{display:flex;align-items:center;font-size:2rem}.eyebrow{margin:0 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;font-weight:600}.g,.box,.note{break-inside:avoid}</style></head><body style="--a:${c.col}">
 <p class="eyebrow">${esc(c.title)}</p><h1><span class="logo" style="--a:${c.col}">${LG[c.logo]}</span>${esc(ath)}</h1><p class="sub">Generat el ${new Date().toLocaleDateString('ca')}</p>
 ${kp}${$(c.n).hidden ? '' : $(c.n).outerHTML}${c.cmp && !$(c.cmp).hidden ? $(c.cmp).outerHTML : ''}${c.gl ? $(c.gl).outerHTML : ''}
 ${extra}<div class="box"><h3>Gràfics</h3>${imgs}</div>
-<div class="box"><h3>Detall</h3><div class="wrap">${$(c.tb).outerHTML}</div></div></body></html>`;
+<div class="box"><h3>Detall</h3><div class="wrap">${$(c.tb).outerHTML}</div></div>
+<footer class="pw">Powered by <b>Lluís Mestre</b></footer></body></html>`;
   return html;
 }
 const today = () => new Date().toISOString().slice(0,10);
@@ -345,7 +373,7 @@ const SYN = {
   power:['potencia','power'], stiff:['rigidez','stiffness','rigidesa'], rsi:['rsi']
 };
 const ORDER = ['SJ','SJ amb càrrega','CMJ','CMJ unilateral','ABK','DJ'];
-let DJ = [], WJ = {}, WI = {};
+let DJ = [], WJ = {};
 
 function mapCols(cells){
   const H = cells.map(norm), c = {};
@@ -498,11 +526,9 @@ wire('#fJ','#dJ','#mJ', (buf, name) => {
   DJ = /\.xlsx?$/i.test(name) ? parseX(buf) : parseJ(decode(buf));
   const names = [...new Set(DJ.map(d => d.name||'Atleta'))].sort((a,b)=>a.localeCompare(b,'ca'));
   $('#sJ').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
-  WJ = {}; DJ.forEach(d => { if (d.bw) WJ[d.name||'Atleta'] = d.bw; }); $('#wJ').value = WJ[$('#sJ').value] || '';
-  $('#aJ').hidden = false; $('#rJ').hidden = false; $('#zJ').hidden = names.length<2; $('#dJ').classList.add('sm'); showJ();
+  WJ = {}; DJ.forEach(d => { if (d.bw) WJ[d.name||'Atleta'] = d.bw; }); $('#aJ').hidden = false; $('#rJ').hidden = false; $('#zJ').hidden = names.length<2; $('#dJ').classList.add('sm'); showJ();
 });
-$('#sJ').addEventListener('change', () => { $('#wJ').value = WJ[$('#sJ').value] || ''; showJ(); });
-$('#wJ').addEventListener('change', e => { const v = parseFloat(String(e.target.value).replace(',','.')), n = $('#sJ').value; if (v>0) WJ[n] = v; else delete WJ[n]; showJ(); });
+$('#sJ').addEventListener('change', showJ);
 
 /* ===================== INERCIAL ===================== */
 let DI = [];
@@ -531,41 +557,47 @@ function parseI(txt){
   return rows;
 }
 
+// Pes corporal: el porta l'Excel de salts (si l'atleta s'hi diu igual)
+const bwOf = nm => { const k = Object.keys(WJ).find(x => norm(x)===norm(nm)); return k ? WJ[k] : null; };
+const iSide = d => d.side==='L' || d.side==='R' ? d.side : '';
+const iKey = d => { const e = d.ex || 'Exercici'; return e + (iSide(d) && !/izq|esq|der|dre|left|right/.test(norm(e)) ? ' · ' + SIDE[d.side] : ''); };
+
 function showI(){
-  const rows = DI.filter(d => d.name === $('#sI').value);
-  const sides = [...new Set(rows.map(d => d.side))].sort();
-  const get = (s,ph,k) => rows.filter(d => d.side===s && d.ph===ph && d[k]!=null).map(d => d[k]);
-  const top = max(sides.map(s => max(get(s,'c','pmax'))).filter(v=>v!=null)) || 1;
+  const rows = DI.filter(d => d.name === $('#sI').value), bw = bwOf($('#sI').value);
+  const keys = [...new Set(rows.map(iKey))].sort((a,b) => a.localeCompare(b,'ca'));
+  const grp = k => rows.filter(d => iKey(d)===k);
+  const sideOf = k => iSide(grp(k)[0]);
+  const PAL = ['#2a9d6f','#b8458a','#6b5bd6','#a0522d','#5d6f7b','#c9a227'];
+  const colorOf = k => sideOf(k)==='L' ? 'var(--L)' : sideOf(k)==='R' ? 'var(--R)' : PAL[keys.indexOf(k)%PAL.length];
+  const hex = k => { const c = colorOf(k); return c.startsWith('var') ? cssv(c.slice(4,-1)) : c; };
+  const conc = (k,f) => grp(k).filter(d => d.ph==='c' && d[f]!=null).map(d => d[f]);
+  const bestOf = k => max(conc(k,'pmax')), top = max(keys.map(bestOf).filter(v => v!=null)) || 1;
 
-  $('#kI').innerHTML = sides.map(s => `
-    <div class="g" style="--c:${s==='L'?'var(--L)':s==='R'?'var(--R)':'var(--mut)'}"><h3>${esc(cap(SIDE[s]||s||'Sense costat'))}</h3>
-      <div class="big">${fmt(max(get(s,'c','pmax')),0)}<small>W · Pmàx concèntrica</small></div>
-      <div class="bar"><i style="width:${(max(get(s,'c','pmax'))||0)/top*100}%"></i></div><dl>
-      ${rowI(rows,s,'pm')}
-      ${rowI(rows,s,'pk')}
-      ${rowI(rows,s,'vm')}
-      ${rowI(rows,s,'fm')}
-      ${rowI(rows,s,'pe')}
-      ${rowI(rows,s,'rt')}
-    </dl></div>`).join('');
+  const card = k => {
+    const g = grp(k), LD = g.map(d => d.load).filter(v => v>0);
+    return `<div class="g" style="--c:${colorOf(k)}"><h3>${esc(k)}</h3>
+      <div class="big">${fmt(bestOf(k),0)}<small>W · millor Pmàx</small></div>
+      <div class="bar"><i style="width:${(bestOf(k)||0)/top*100}%"></i></div><dl>
+      <dt>Repeticions</dt><dd>${conc(k,'pmax').length}</dd>
+      ${rowI(g,bw,'pm')}${rowI(g,bw,'pk')}${rowI(g,bw,'vm')}${rowI(g,bw,'fm')}${rowI(g,bw,'pe')}${rowI(g,bw,'rt')}
+      ${LD.length ? `<dt>Càrrega (mitjana)</dt><dd>${fmt(avg(LD),1)} kg</dd>` : ''}
+    </dl></div>`;
+  };
+  const uni = keys.filter(sideOf), bil = keys.filter(k => !sideOf(k));
+  const sec = (t,a) => a.length ? `<h3 class="st">${t}</h3><div class="kp">${a.map(card).join('')}</div>` : '';
+  $('#kI').innerHTML = sec('Exercicis bilaterals', bil) + sec('Exercicis unilaterals (esquerra / dreta)', uni);
 
-  const L = max(get('L','c','pmax')), R = max(get('R','c','pmax'));
-  $('#nI').innerHTML = (L!=null && R!=null)
-    ? `<p><b>Asimetria en Pmàx concèntrica</b>: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (costat més feble: ${L<R?'esquerre':'dret'})</p>` + split(L,R,{d:0,u:'W'})
-    : "<p>Per calcular l'asimetria calen repeticions dels dos costats.</p>";
+  const bs = s => max(rows.filter(d => d.side===s && d.ph==='c' && d.pmax!=null).map(d => d.pmax));
+  const L = bs('L'), R = bs('R'), n = [];
+  if (L && R) n.push(`<p><b>Asimetria en Pmàx concèntrica</b>: ${fmt((Math.max(L,R)-Math.min(L,R))/Math.max(L,R)*100)} % (costat més feble: ${L<R?'esquerre':'dret'})</p>` + split(L,R,{d:0,u:'W'}));
+  $('#nI').hidden = !n.length; $('#nI').innerHTML = n.join('');
 
-  const ds = [];
-  for (const s of sides) for (const ph of ['c','e']){
-    const v = get(s,ph,'pmax');
-    if (v.length) ds.push({label:`${cap(SIDE[s]||s)} · ${ph==='c'?'concèntrica':'excèntrica'}`, data:v,
-      backgroundColor: cssv(s==='R'?'--R':'--L') + (ph==='c'?'':'88')});
-  }
-  const len = Math.max(...ds.map(d => d.data.length), 0);
-  mk('cI', {type:'bar', data:{labels:Array.from({length:len},(_,i)=>'Rep '+(i+1)), datasets:ds},
-    options:{responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true,title:{display:true,text:'W'}}}}});
-  mk('cI2', {type:'scatter', data:{datasets: sides.map(s => ({label:cap(SIDE[s]||s), backgroundColor:cssv(s==='R'?'--R':'--L'),
-      data: rows.filter(d => d.side===s && d.ph==='c' && d.vmax!=null && d.pmax!=null).map(d => ({x:d.vmax, y:d.pmax}))}))},
-    options:{responsive:true, maintainAspectRatio:false, scales:{x:{title:{display:true,text:'Vmàx (m/s)'}}, y:{title:{display:true,text:'Pmàx (W)'}}}}});
+  const len = Math.max(...keys.map(k => conc(k,'pmax').length), 0);
+  mk('cI', {type:'line', data:{labels:Array.from({length:len},(_,i)=>'Rep '+(i+1)),
+    datasets: keys.map(k => ({label:k, data:conc(k,'pmax'), borderColor:hex(k), backgroundColor:hex(k), tension:.25}))},
+    options:{responsive:true, maintainAspectRatio:false, scales:{y:{title:{display:true,text:'W'}}}}});
+  mk('cI2', {type:'bar', data:{labels:keys, datasets:[{data:keys.map(bestOf), backgroundColor:keys.map(hex)}]},
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,title:{display:true,text:'W'}}}}});
 
   $('#tbI').innerHTML = '<tr><th>Exercici</th><th>Costat</th><th>Fase</th><th>Càrrega (kg)</th><th>Durada (ms)</th><th>Vmàx (m/s)</th><th>Pmàx (W)</th><th>Fmàx (N)</th><th>RFD (N/s)</th><th>Impuls (N·s)</th></tr>' +
     rows.map(d => `<tr><td>${esc(d.ex)}</td><td class="${d.side}">${esc(SIDE[d.side]||d.side)}</td><td>${d.ph==='c'?'Concèntrica':'Excèntrica'}</td>
@@ -573,11 +605,10 @@ function showI(){
   showCmp('I');
 }
 
-function rowI(rows, s, k){
-  const bw = WI[$('#sI').value];
+function rowI(g, bw, k){
   if (k==='pk' && !bw) return '';
-  const g = (ph,f) => rows.filter(d => d.side===s && d.ph===ph && d[f]!=null).map(d => d[f]);
-  const pc = g('c','pmax'), pe = g('e','pmax'), vm = max(g('c','vmax')), fm = max(g('c','fmax')), r = avg(pe)/avg(pc);
+  const q = (ph,f) => g.filter(d => d.ph===ph && d[f]!=null).map(d => d[f]);
+  const pc = q('c','pmax'), pe = q('e','pmax'), vm = max(q('c','vmax')), fm = max(q('c','fmax')), r = avg(pe)/avg(pc);
   const rt = isNaN(r) ? '' : r>=1 ? 'frenes igual o més fort' : r>=.8 ? 'frenes una mica més suau' : 'frenes bastant més suau';
   const meter = isNaN(r) ? '' : `<span class="rm" title="Ràtio ${fmt(r,2)}"><i style="left:${Math.min(r,1.5)/1.5*100}%"></i></span>`;
   const R = {
@@ -595,11 +626,9 @@ wire('#fI','#dI','#mI', buf => {
   DI = parseI(decode(buf));
   const names = [...new Set(DI.map(d => d.name))].sort((a,b)=>a.localeCompare(b,'ca'));
   $('#sI').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
-  WI = {}; $('#wI').value = '';
   $('#aI').hidden = false; $('#rI').hidden = false; $('#zI').hidden = names.length<2; $('#dI').classList.add('sm'); showI();
 });
-$('#sI').addEventListener('change', () => { $('#wI').value = WI[$('#sI').value] || ''; showI(); });
-$('#wI').addEventListener('change', e => { const v = parseFloat(String(e.target.value).replace(',','.')), n = $('#sI').value; if (v>0) WI[n] = v; else delete WI[n]; showI(); });
+$('#sI').addEventListener('change', showI);
 </script>
 </body>
 </html>
