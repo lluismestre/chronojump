@@ -116,7 +116,7 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
     <div class="hd"><h2 id="tJ"><span class="logo" data-logo="jump"></span>Salts</h2>
       <div class="tools">
         <button class="btn" id="zJ" data-all="J" hidden>Tots els atletes (ZIP)</button>
-        <button class="btn" id="rJ" data-rep="J" hidden>Descarrega l'informe</button>
+        <button class="btn" id="rJ" data-rep="J" hidden>Descarrega l'informe (PDF)</button>
         <button class="btn" data-full="#pJ" aria-pressed="false">Amplia</button>
       </div></div>
     <label class="drop" id="dJ"><input type="file" id="fJ" accept=".xlsx,.xls,.csv,.txt" hidden><span class="di" aria-hidden="true"><span data-logo="jump"></span><span class="ub" data-i="up"></span></span><b>Toca aquí o arrossega l'arxiu de salts</b><small>Excel o CSV de Chronojump</small></label>
@@ -146,7 +146,7 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
     <div class="hd"><h2 id="tI"><span class="logo" data-logo="ecc"></span>Inercial</h2>
       <div class="tools">
         <button class="btn" id="zI" data-all="I" hidden>Tots els atletes (ZIP)</button>
-        <button class="btn" id="rI" data-rep="I" hidden>Descarrega l'informe</button>
+        <button class="btn" id="rI" data-rep="I" hidden>Descarrega l'informe (PDF)</button>
         <button class="btn" data-full="#pI" aria-pressed="false">Amplia</button>
       </div></div>
     <label class="drop" id="dI"><input type="file" id="fI" accept=".csv,.txt" hidden><span class="di" aria-hidden="true"><span data-logo="ecc"></span><span class="ub" data-i="up"></span></span><b>Toca aquí o arrossega l'arxiu inercial</b><small>CSV de l'encoder (encoder curves table)</small></label>
@@ -172,11 +172,13 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
     </div>
   </section>
 </div>
-<footer class="pw">Powered by <b>Lluís Mestre</b></footer>
+<footer class="pw">Eina creada per <b>Lluís Mestre</b></footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 const $ = s => document.querySelector(s);
@@ -215,6 +217,7 @@ document.querySelectorAll('[data-logo]').forEach(e => e.innerHTML = LG[e.dataset
 const CH = {};
 if (typeof Chart!=='undefined') Chart.defaults.animation = false;
 const mk = (id, cfg) => { if (CH[id]) CH[id].destroy(); CH[id] = typeof Chart!=='undefined' ? new Chart($('#'+id), cfg) : null; };
+const snap = cv => { const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,o.width,o.height); g.drawImage(cv,0,0); return o.toDataURL('image/jpeg',.9); };
 const split = (L,R,unit) => `<div class="split"><span class="l" style="flex:${L}">Esquerra ${fmt(L,unit.d)} ${unit.u}</span><span class="r" style="flex:${R}">Dreta ${fmt(R,unit.d)} ${unit.u}</span></div>`;
 
 function wire(inp, drop, msg, onText){
@@ -300,7 +303,7 @@ function typeChart(ath){
   const ch = new Chart(cv, {type:'doughnut',
     data:{labels:keys.map(k => `${k} (${n(k)})`), datasets:[{data:keys.map(n), backgroundColor:keys.map(col), borderColor:'#fff'}]},
     options:{responsive:false, animation:false, plugins:{legend:{position:'right', labels:{boxWidth:12, font:{size:12}}}}}});
-  const img = ch.toBase64Image(); ch.destroy(); return img;
+  const img = snap(cv); ch.destroy(); return img;
 }
 
 function typeChartI(ath){
@@ -316,7 +319,7 @@ function typeChartI(ath){
   const ch = new Chart(cv, {type:'doughnut',
     data:{labels:keys.map(k => `${k} (${n(k)})`), datasets:[{data:keys.map(n), backgroundColor:keys.map(col), borderColor:'#fff'}]},
     options:{responsive:false, animation:false, plugins:{legend:{position:'right', labels:{boxWidth:12, font:{size:12}}}}}});
-  const img = ch.toBase64Image(); ch.destroy(); return img;
+  const img = snap(cv); ch.destroy(); return img;
 }
 
 /* ---------- Informe descarregable ---------- */
@@ -337,29 +340,198 @@ function reportHTML(kind){
 ${kp}${$(c.n).hidden ? '' : $(c.n).outerHTML}${c.cmp && !$(c.cmp).hidden ? $(c.cmp).outerHTML : ''}${c.gl ? $(c.gl).outerHTML : ''}
 ${extra}<div class="box"><h3>Gràfics</h3>${imgs}</div>
 <div class="box"><h3>Detall</h3><div class="wrap">${$(c.tb).outerHTML}</div></div>
-<footer class="pw">Powered by <b>Lluís Mestre</b></footer></body></html>`;
+<footer class="pw">Eina creada per <b>Lluís Mestre</b></footer></body></html>`;
   return html;
 }
 const today = () => new Date().toISOString().slice(0,10);
-const fname = (kind, ath) => `${REP[kind].title} - ${ath.replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()} - ${today()}.html`;
+const fname = (kind, ath, ext='pdf') => `${REP[kind].title} - ${ath.replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()} - ${today()}.${ext}`;
 function save(name, blob){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+/* ---------- Informe en PDF ---------- */
+// Llegeix la pantalla (targetes, notes, comparativa, gràfics i taula) i ho deixa en dades planes
+function collect(kind){
+  const c = REP[kind], ath = $(c.sel).value;
+  const tx = el => (el ? el.textContent : '').replace(/\s+/g,' ').trim();
+  const cmap = v => ({'var(--L)':'#1d6fb8','var(--R)':'#e0891a','var(--mut)':'#5d6f7b'}[v.trim()] || (v.trim().startsWith('#') ? v.trim() : '#5d6f7b'));
+  const secs = []; let st = '';
+  for (const el of $(c.k).children){
+    if (el.matches('h3.st')) st = tx(el);
+    else if (el.matches('.kp')) secs.push({title: st, cards: [...el.children].map(g => ({
+      title: tx(g.querySelector('h3')), color: cmap(g.style.getPropertyValue('--c') || ''),
+      big: g.querySelector('.big').firstChild.textContent.trim(), unit: tx(g.querySelector('.big small')),
+      pct: parseFloat(g.querySelector('.bar i').style.width) || 0,
+      rows: [...g.querySelectorAll('dl > dt')].map(dt => { const k = dt.cloneNode(true), ex = tx(k.querySelector('.ex')); k.querySelectorAll('.ex,.ic,.rm').forEach(n => n.remove()); return [tx(k), tx(dt.nextElementSibling), ex]; })
+    }))});
+  }
+  const notes = [];
+  if (!$(c.n).hidden) for (const el of $(c.n).children){
+    if (el.matches('p')) notes.push({p: tx(el)});
+    else if (el.matches('.split')) { const l = el.querySelector('.l'), r = el.querySelector('.r'); notes.push({l: tx(l), r: tx(r), lf: parseFloat(l.style.flexGrow) || 1, rf: parseFloat(r.style.flexGrow) || 1}); }
+  }
+  const cb = $(c.cmp);
+  const cmp = cb.hidden ? null : {legend: [...cb.querySelectorAll('.lgd span')].map(tx).join('   ·   '), rows: [...cb.querySelectorAll('.cr')].map(r => ({
+    label: tx(r.querySelector('.cl')), val: tx(r.querySelector('.cv b')), grp: tx(r.querySelector('.cv small')),
+    diff: tx(r.querySelector('.df')), cls: r.querySelector('.df').className.split(' ').pop(),
+    a: parseFloat(r.querySelector('.cbars .ba').style.width) || 0, g: parseFloat(r.querySelector('.cbars .bg').style.width) || 0}))};
+  const charts = c.ch.filter(id => CH[id]).map(id => ({title: tx($('#'+id).closest('.box').querySelector('h3')), img: snap(CH[id].canvas), w: CH[id].canvas.width, h: CH[id].canvas.height}));
+  const xi = c.extra ? c.extra(ath) : '';
+  const gl = c.gl ? [...$(c.gl).querySelectorAll('.chip')].map(x => { const t = tx(x.querySelector('b')); return {t, d: tx(x.querySelector('span:last-child')).slice(t.length).trim()}; }) : [];
+  const rows = [...$(c.tb).rows].map(r => [...r.cells].map(tx));
+  return {kind, title: c.title, athlete: ath, color: c.col, date: new Date().toLocaleDateString('ca'),
+    secs, notes, cmp, extra: xi ? {title: c.xt, img: xi} : null, charts, gl, head: rows[0], body: rows.slice(1)};
+}
+
+// Dibuixa el PDF (text real, no una foto de la pàgina) amb jsPDF
+function buildPDF(D, JsPDF){
+  const doc = new JsPDF({unit:'mm', format:'a4'});
+  const W = 210, H = 297, M = 14, CW = W - 2*M, BOT = H - 20, CWID = (CW - 6) / 2;
+  const T = s => String(s ?? '').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[\u00a0\u202f]/g,' ').replace(/[^\u0000-\u00ff]/g,'');
+  const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+  const INK = [20,35,46], MUT = [93,111,123], LINE = [217,225,230], acc = rgb(D.color);
+  let y = M;
+  const need = h => { if (y + h > BOT) { doc.addPage(); y = M; } };
+  const font = (sz, b, col) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(sz); doc.setTextColor(...(col || INK)); };
+  const text = (s, x, yy, a) => doc.text(T(s), x, yy, a ? {align:a} : undefined);
+  const wrap = (s, w) => doc.splitTextToSize(T(s), w);
+
+  // Logo vectorial (salt o força excèntrica)
+  const logo = (x, yy, sz) => {
+    const k = sz*0.7/48, ox = x + sz*0.15, oy = yy + sz*0.15, X = v => ox + v*k, Y = v => oy + v*k;
+    doc.setFillColor(...acc.map(v => Math.round(255 - (255-v)*.16))); doc.roundedRect(x, yy, sz, sz, sz*.22, sz*.22, 'F');
+    doc.setDrawColor(...acc); doc.setLineWidth(sz*.045); doc.setLineCap('round'); doc.setLineJoin('round');
+    const L = (a,b,c,d) => doc.line(X(a),Y(b),X(c),Y(d));
+    if (D.kind==='J'){ doc.circle(X(24),Y(8.5),3.5*k,'S'); L(24,14,24,27); L(24,17,16,10); L(24,17,32,10); L(24,27,18,34); L(18,34,21,41); L(24,27,30,34); L(30,34,27,41); L(11,44.5,37,44.5); }
+    else { L(24,6,24,30); L(16,22,24,30); L(24,30,32,22); L(8,38,40,38); L(13,34,13,26); L(9.5,29.5,13,26); L(13,26,16.5,29.5); L(35,34,35,26); L(31.5,29.5,35,26); L(35,26,38.5,29.5); }
+  };
+
+  // Capçalera
+  doc.setFillColor(...acc); doc.rect(0, 0, W, 4, 'F');
+  logo(M, 12, 13);
+  font(8, true, MUT); text(D.title.toUpperCase(), M+17, 16.5);
+  let fs = 19; font(fs, true); while (doc.getTextWidth(T(D.athlete)) > CW-17 && fs > 10) { fs--; font(fs, true); }
+  text(D.athlete, M+17, 24.5);
+  font(8, false, MUT); text('Generat el ' + D.date, M+17, 30);
+  y = 40;
+
+  // Targetes (2 per fila)
+  const layout = cd => {
+    const rows = cd.rows.map(([l,v,e]) => { font(8,false); const ll = wrap(l, CWID-10-24); font(6.8,false,MUT); const ee = e ? wrap(e, CWID-10) : []; return {l:ll, v, e:ee, h: ll.length*3.6 + ee.length*2.9 + 1.6}; });
+    return {rows, h: 22 + rows.reduce((a,r) => a + r.h, 0) + 3};
+  };
+  const drawCard = (cd, L, x, y0) => {
+    const col = rgb(cd.color);
+    doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.roundedRect(x, y0, CWID, L.h, 1.5, 1.5, 'S');
+    doc.setFillColor(...col); doc.rect(x, y0+.4, 1.6, L.h-.8, 'F');
+    font(9.5,true); const tl = wrap(cd.title, CWID-10); text(tl[0] + (tl.length>1 ? '...' : ''), x+5, y0+6);
+    font(17,true); text(cd.big, x+5, y0+15); const bw = doc.getTextWidth(T(cd.big));
+    font(7.5,false,MUT); text(cd.unit, x+5+bw+1.5, y0+15);
+    doc.setFillColor(...LINE); doc.rect(x+5, y0+18, CWID-10, 1.4, 'F');
+    doc.setFillColor(...col); doc.rect(x+5, y0+18, (CWID-10)*Math.min(cd.pct,100)/100, 1.4, 'F');
+    let top = y0 + 22;
+    for (const r of L.rows){
+      font(8,false); r.l.forEach((ln,i) => text(ln, x+5, top+3+i*3.6));
+      font(8,true); text(r.v, x+CWID-5, top+3, 'right');
+      font(6.8,false,MUT); r.e.forEach((ln,i) => text(ln, x+5, top + r.l.length*3.6 + 2.2 + i*2.9));
+      top += r.h;
+    }
+  };
+  for (const sc of D.secs){
+    if (sc.title){ need(14); font(9,true,MUT); text(sc.title.toUpperCase(), M, y+4); y += 8; }
+    for (let i=0; i<sc.cards.length; i+=2){
+      const pr = sc.cards.slice(i,i+2).map(cd => [cd, layout(cd)]), h = Math.max(...pr.map(p => p[1].h));
+      need(h+4);
+      pr.forEach(([cd,L],j) => drawCard(cd, {...L, h}, M + j*(CWID+6), y));
+      y += h + 4;
+    }
+  }
+
+  // Notes (asimetria, EUR…) amb barra esquerra/dreta
+  for (const n of D.notes){
+    if (n.p){ font(9,false); const ls = wrap(n.p, CW); need(ls.length*4+3); ls.forEach((ln,i) => text(ln, M, y+3.5+i*4)); y += ls.length*4 + 2; }
+    else { need(12); const wl = CW*n.lf/(n.lf+n.rf);
+      doc.setFillColor(29,111,184); doc.rect(M, y, wl, 8, 'F'); doc.setFillColor(180,95,6); doc.rect(M+wl, y, CW-wl, 8, 'F');
+      font(8,true,[255,255,255]); text(n.l, M+3, y+5.2); text(n.r, M+CW-3, y+5.2, 'right'); y += 12; }
+  }
+  if (D.notes.length) y += 2;
+
+  // Comparativa amb el grup
+  if (D.cmp && D.cmp.rows.length){
+    need(26); font(11,true); text('Comparativa amb el grup', M, y+4); y += 8;
+    font(7.5,false,MUT); text(D.cmp.legend, M, y+2); y += 6;
+    for (const r of D.cmp.rows){
+      font(7.5,true); const ll = wrap(r.label, 62), h = Math.max(9.5, ll.length*3.4 + 4);
+      need(h); ll.forEach((ln,i) => text(ln, M, y+4+i*3.4));
+      doc.setFillColor(...acc); doc.rect(M+66, y+2.2, 46*r.a/100, 2.2, 'F');
+      doc.setFillColor(170,180,188); doc.rect(M+66, y+5.4, 46*r.g/100, 2.2, 'F');
+      font(8,true); text(r.val, M+CW-26, y+4.2, 'right');
+      font(6.5,false,MUT); text(r.grp, M+CW-26, y+7.6, 'right');
+      font(8,true, r.cls==='up' ? [31,122,77] : r.cls==='dn' ? [180,95,6] : MUT); text(r.diff, M+CW, y+5, 'right');
+      doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y+h, M+CW, y+h);
+      y += h;
+    }
+    y += 6;
+  }
+
+  // Gràfics
+  const pic = (title, src, w, h, wmm) => { const hmm = wmm*h/w; need(hmm+11); font(11,true); text(title, M, y+4); doc.addImage(src, 'JPEG', M, y+7, wmm, hmm); y += hmm + 12; };
+  if (D.extra && D.extra.img) pic(D.extra.title, D.extra.img, 460, 210, 100);
+  for (const c of D.charts) pic(c.title, c.img, c.w, c.h, CW);
+
+  // Com llegir-ho
+  if (D.gl.length){
+    need(30); font(11,true); text('Com llegir-ho', M, y+4); y += 8;
+    for (let i=0; i<D.gl.length; i+=2){
+      const pr = D.gl.slice(i,i+2).map(g => { font(7.5,false); return {g, ls: wrap(g.d, CWID-6)}; });
+      const h = Math.max(...pr.map(p => 5 + p.ls.length*3.2)) + 2;
+      need(h);
+      pr.forEach((p,j) => { const x = M + j*(CWID+6); font(8,true); text(p.g.t, x, y+3.5); font(7.5,false,MUT); p.ls.forEach((ln,k) => text(ln, x, y+7.2+k*3.2)); });
+      y += h;
+    }
+    font(7,false,MUT); text('Valors orientatius; no són un diagnòstic mèdic.', M, y+3); y += 8;
+  }
+
+  // Detall (taula)
+  need(30); font(11,true); text('Detall', M, y+4); y += 6;
+  const cs = {}; D.head.forEach((_,i) => { if (i>=3) cs[i] = {halign:'right'}; });
+  doc.autoTable({startY: y, head: [D.head.map(T)], body: D.body.map(r => r.map(T)), theme: 'grid', margin: {left:M, right:M, bottom:20},
+    styles: {fontSize:6.3, cellPadding:1.1, textColor:INK, lineColor:LINE, lineWidth:.1}, headStyles: {fillColor:[242,245,247], textColor:MUT, fontStyle:'bold'}, columnStyles: cs});
+
+  // Peu de cada pàgina
+  const N = doc.getNumberOfPages();
+  for (let i=1; i<=N; i++){
+    doc.setPage(i); doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, H-14, W-M, H-14);
+    font(8,false,MUT); const a = 'Eina creada per ', wa = doc.getTextWidth(a); font(8,true,INK); const wb = doc.getTextWidth(T('Lluís Mestre')), x0 = (W-wa-wb)/2;
+    font(8,false,MUT); text(a, x0, H-9); font(8,true,INK); text('Lluís Mestre', x0+wa, H-9);
+    font(8,false,MUT); text(i + ' / ' + N, W-M, H-9, 'right');
+  }
+  return doc;
+}
+/* fi buildPDF */
+
+function reportFile(kind){
+  const ath = $(REP[kind].sel).value, lib = window.jspdf && window.jspdf.jsPDF;
+  if (lib) return {name: fname(kind, ath, 'pdf'), blob: buildPDF(collect(kind), lib).output('blob')};
+  return {name: fname(kind, ath, 'html'), blob: new Blob([reportHTML(kind)], {type:'text/html'}), html: true};
+}
+const NOPDF = "No s'ha pogut carregar el generador de PDF (cal connexió a Internet). He baixat l'informe en HTML.";
 document.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.rep;
-  save(fname(k, $(REP[k].sel).value), new Blob([reportHTML(k)], {type:'text/html'}));
+  const k = b.dataset.rep, msg = $(k==='J' ? '#mJ' : '#mI');
+  try { const f = reportFile(k); save(f.name, f.blob); msg.textContent = f.html ? NOPDF : ''; }
+  catch(e){ msg.textContent = "No s'ha pogut generar el PDF."; console.error(e); }
 }));
 // Un informe per atleta amb un sol clic (tots dins d'un ZIP)
 document.querySelectorAll('[data-all]').forEach(b => b.addEventListener('click', async () => {
   const k = b.dataset.all, sel = $(REP[k].sel), cur = sel.value, draw = k==='J' ? showJ : showI, msg = $(k==='J' ? '#mJ' : '#mI');
   if (typeof JSZip==='undefined'){ msg.textContent = "No s'ha pogut carregar el creador de ZIP. Comprova la connexió a Internet."; return; }
-  const txt = b.textContent; b.disabled = true; b.textContent = 'Generant…';
+  const txt = b.textContent; b.disabled = true; b.textContent = 'Generant…'; msg.textContent = '';
   try {
-    const zip = new JSZip();
-    for (const o of [...sel.options]){ sel.value = o.value; draw(); zip.file(fname(k, o.value), reportHTML(k)); }
+    const zip = new JSZip(); let html = false;
+    for (const o of [...sel.options]){ sel.value = o.value; draw(); const f = reportFile(k); html = html || f.html; zip.file(f.name, f.blob); }
     save(`informes-${k==='J' ? 'salts' : 'inercial'}-${today()}.zip`, await zip.generateAsync({type:'blob'}));
-  } catch(e){ msg.textContent = "No s'han pogut generar els informes."; }
+    if (html) msg.textContent = NOPDF;
+  } catch(e){ msg.textContent = "No s'han pogut generar els informes."; console.error(e); }
   sel.value = cur; draw(); b.disabled = false; b.textContent = txt;
 }));
 
