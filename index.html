@@ -9,6 +9,7 @@
 :root{--bg:#f2f5f7;--card:#fff;--ink:#14232e;--mut:#5d6f7b;--line:#d9e1e6;--L:#1d6fb8;--R:#e0891a;--ok:#1f7a4d;--lo:#b45f06}
 @media (prefers-color-scheme:dark){:root{--bg:#0f171d;--card:#17232c;--ink:#e8eef2;--mut:#93a5b1;--line:#2a3a46;--L:#5aa6ea;--R:#f0a444;--ok:#4cc38f;--lo:#f0a444}}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 body.nof{overflow:hidden}
 main{max-width:1440px;margin:0 auto;padding:24px 16px 64px}
@@ -59,7 +60,7 @@ input[type=number]{font:inherit;padding:7px 10px;width:90px;border:1px solid var
 .cv small{display:block;color:var(--mut);font-size:.76rem}
 .df{font-weight:700;font-size:.8rem;padding:2px 9px;border-radius:999px;border:1px solid currentColor;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
 .df.up{color:var(--ok)}.df.dn{color:var(--lo)}.df.eq{color:var(--mut)}
-@media (max-width:560px){.cr{grid-template-columns:1fr auto}.cbars{grid-column:1/-1;order:3}}
+
 .st{font-size:.95rem;margin:16px 0 8px;color:var(--mut)}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 10px}
 .g{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:6px;padding:12px 14px}
@@ -87,7 +88,7 @@ input[type=number]{font:inherit;padding:7px 10px;width:90px;border:1px solid var
 .split span{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
 .split .l{background:#1d6fb8}.split .r{background:#b45f06;justify-content:flex-end}
 .two{display:grid;grid-template-columns:1fr;gap:14px}
-.pn.full .two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.pn.full .two{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
 .box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:14px}
 .box h3{font-size:1rem;margin:0 0 8px}
 .cb{position:relative;height:var(--ch,250px)}
@@ -98,6 +99,37 @@ th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white
 th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
 th{color:var(--mut);font-weight:600}
 td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
+.tabs{display:none;gap:8px;margin:0 0 14px;position:sticky;top:0;z-index:20;padding:8px 0;background:var(--bg)}
+.tabs .btn{flex:1;padding:10px;font-weight:650}
+.tabs .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (max-width:960px){
+  .tabs{display:flex}
+  .cols[data-tab="J"] #pI,.cols[data-tab="I"] #pJ{display:none}
+}
+@media (max-width:600px){
+  main{padding:14px 12px 48px}
+  h1{font-size:1.35rem}
+  p.sub{font-size:.9rem}
+  .steps li{font-size:.8rem}
+  .hd .tools{width:100%}
+  .hd .tools .btn{flex:1 1 auto;padding:10px 12px}
+  #aJ > p label,#aI > p label{display:block}
+  select{width:100%;padding:10px}
+  .drop{padding:26px 12px}
+  .kp{grid-template-columns:1fr}
+  .big{font-size:1.8rem}
+  .box{padding:10px}
+  .note{padding:8px 10px}
+  .split{font-size:.72rem}
+  .split span{padding:0 6px}
+  table{font-size:.8rem}
+  .pn.full{padding:12px 12px 40px}
+  .cr{grid-template-columns:1fr auto;gap:4px 10px}
+  .cl{grid-column:1;grid-row:1}
+  .cv{grid-column:2;grid-row:1}
+  .cbars{grid-column:1;grid-row:2;order:0}
+  .df{grid-column:2;grid-row:2;justify-self:end}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -111,7 +143,8 @@ td.L{box-shadow:inset 4px 0 var(--L)}td.R{box-shadow:inset 4px 0 var(--R)}
   <li><span>3</span>Mira els resultats i descarrega l'informe</li>
 </ol>
 
-<div class="cols">
+<div class="tabs" role="group" aria-label="Apartat"><button class="btn" data-tab="J" aria-pressed="true">Salts</button><button class="btn" data-tab="I" aria-pressed="false">Inercial</button></div>
+<div class="cols" data-tab="J">
   <section class="pn" id="pJ" aria-labelledby="tJ">
     <div class="hd"><h2 id="tJ"><span class="logo" data-logo="jump"></span>Salts</h2>
       <div class="tools">
@@ -215,7 +248,17 @@ const LG = {
 };
 document.querySelectorAll('[data-logo]').forEach(e => e.innerHTML = LG[e.dataset.logo]);
 const CH = {};
-if (typeof Chart!=='undefined') Chart.defaults.animation = false;
+if (typeof Chart!=='undefined'){
+  Chart.defaults.animation = false;
+  Chart.defaults.plugins.legend.labels.boxWidth = 12;
+  if (matchMedia('(max-width:600px)').matches){ Chart.defaults.font.size = 10; Chart.defaults.plugins.legend.position = 'bottom'; Chart.defaults.plugins.legend.labels.boxWidth = 10; }
+}
+document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
+  $('.cols').dataset.tab = b.dataset.tab;
+  document.querySelectorAll('.tabs [data-tab]').forEach(x => x.setAttribute('aria-pressed', x===b));
+  window.dispatchEvent(new Event('resize'));
+}));
+const shortTick = {ticks:{callback(v){ const l = this.getLabelForValue(v); return l.length>26 ? l.slice(0,25)+'…' : l; }}};
 const mk = (id, cfg) => { if (CH[id]) CH[id].destroy(); CH[id] = typeof Chart!=='undefined' ? new Chart($('#'+id), cfg) : null; };
 const snap = cv => { const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,o.width,o.height); g.drawImage(cv,0,0); return o.toDataURL('image/jpeg',.9); };
 const split = (L,R,unit) => `<div class="split"><span class="l" style="flex:${L}">Esquerra ${fmt(L,unit.d)} ${unit.u}</span><span class="r" style="flex:${R}">Dreta ${fmt(R,unit.d)} ${unit.u}</span></div>`;
@@ -475,7 +518,7 @@ function buildPDF(D, JsPDF){
   }
 
   // Gràfics
-  const pic = (title, src, w, h, wmm) => { const hmm = wmm*h/w; need(hmm+11); font(11,true); text(title, M, y+4); doc.addImage(src, 'JPEG', M, y+7, wmm, hmm); y += hmm + 12; };
+  const pic = (title, src, w, h, wmm) => { let hmm = wmm*h/w; if (hmm > 85) { hmm = 85; wmm = hmm*w/h; } need(hmm+11); font(11,true); text(title, M, y+4); doc.addImage(src, 'JPEG', M, y+7, wmm, hmm); y += hmm + 12; };
   if (D.extra && D.extra.img) pic(D.extra.title, D.extra.img, 460, 210, 100);
   for (const c of D.charts) pic(c.title, c.img, c.w, c.h, CW);
 
@@ -686,7 +729,7 @@ function showJ(){
     datasets: keys.map(k => ({label:k, data:grp(k).map(d=>d.h), borderColor:hex(k), backgroundColor:hex(k), tension:.25}))},
     options:{responsive:true, maintainAspectRatio:false, scales:{y:{title:{display:true,text:'cm'}}}}});
   mk('cJ2', {type:'bar', data:{labels:keys, datasets:[{data:keys.map(bestOf), backgroundColor:keys.map(hex)}]},
-    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,title:{display:true,text:'cm'}}}}});
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,title:{display:true,text:'cm'}}, y:shortTick}}});
 
   $('#tbJ').innerHTML = '<tr><th>Data</th><th>Tipus</th><th>Costat</th><th>Càrrega</th><th>Caiguda (cm)</th><th>Vol (ms)</th><th>Contacte (ms)</th><th>Alçada (cm)</th><th>RSI</th><th>Potència (W)</th><th>W/kg</th><th>Rigidesa (N/m)</th></tr>' +
     rows.map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.cat)}</td><td class="${d.side}">${d.side ? SIDE[d.side] : ''}</td>
@@ -769,7 +812,7 @@ function showI(){
     datasets: keys.map(k => ({label:k, data:conc(k,'pmax'), borderColor:hex(k), backgroundColor:hex(k), tension:.25}))},
     options:{responsive:true, maintainAspectRatio:false, scales:{y:{title:{display:true,text:'W'}}}}});
   mk('cI2', {type:'bar', data:{labels:keys, datasets:[{data:keys.map(bestOf), backgroundColor:keys.map(hex)}]},
-    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,title:{display:true,text:'W'}}}}});
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,title:{display:true,text:'W'}}, y:shortTick}}});
 
   $('#tbI').innerHTML = '<tr><th>Exercici</th><th>Costat</th><th>Fase</th><th>Càrrega (kg)</th><th>Durada (ms)</th><th>Vmàx (m/s)</th><th>Pmàx (W)</th><th>Fmàx (N)</th><th>RFD (N/s)</th><th>Impuls (N·s)</th></tr>' +
     rows.map(d => `<tr><td>${esc(d.ex)}</td><td class="${d.side}">${esc(SIDE[d.side]||d.side)}</td><td>${d.ph==='c'?'Concèntrica':'Excèntrica'}</td>
